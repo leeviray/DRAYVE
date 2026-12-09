@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 /// Memunculkan [child] dengan animasi fade + naik + zoom kecil.
@@ -209,6 +210,9 @@ class _HoverScaleState
         child: result,
       );
     }
+
+    // Mobile: cukup efek tekan ringan, tanpa pelacakan hover.
+    if (!kIsWeb) return result;
 
     return MouseRegion(
       cursor:

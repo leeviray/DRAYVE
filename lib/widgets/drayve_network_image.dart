@@ -47,8 +47,17 @@ class DrayveNetworkImage extends StatelessWidget {
       );
     }
 
+    // Batasi resolusi decode agar hemat RAM di mobile.
+    final mq = MediaQuery.maybeOf(context);
+    final dpr = mq?.devicePixelRatio ?? 2.0;
+    final logicalW = (width != null && width!.isFinite)
+        ? width!
+        : (mq?.size.width ?? 400);
+    final memW = (logicalW * dpr).round().clamp(64, 1440);
+
     return CachedNetworkImage(
       imageUrl: imageUrl,
+      memCacheWidth: memW,
       width: width,
       height: height,
       fit: fit,

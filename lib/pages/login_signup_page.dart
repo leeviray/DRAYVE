@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:drayve/widgets/animated_background.dart';
 
@@ -282,9 +285,26 @@ class _AuthPageState
       () => _isSubmitting = true,
     );
     try {
-      final credential = await FirebaseAuth.instance.signInWithPopup(
-        provider,
-      );
+      final UserCredential credential;
+      if (kIsWeb) {
+        credential = await FirebaseAuth.instance.signInWithPopup(provider);
+      } else if (provider is GoogleAuthProvider) {
+        // Android/iOS: login Google native lalu tukar token ke Firebase.
+        final googleSignIn = GoogleSignIn();
+        // Sign out dulu agar pemilih akun Google selalu muncul.
+        await googleSignIn.signOut();
+        final googleUser = await googleSignIn.signIn();
+        if (googleUser == null) return; // user membatalkan login
+        final googleAuth = await googleUser.authentication;
+        credential = await FirebaseAuth.instance.signInWithCredential(
+          GoogleAuthProvider.credential(
+            accessToken: googleAuth.accessToken,
+            idToken: googleAuth.idToken,
+          ),
+        );
+      } else {
+        credential = await FirebaseAuth.instance.signInWithProvider(provider);
+      }
       final user = credential.user;
       if (user !=
           null) {
@@ -332,6 +352,19 @@ class _AuthPageState
       _showAuthError(
         error,
       );
+    } on PlatformException catch (error) {
+      // Error dari Google Play Services (mis. ApiException 7 = network_error).
+      if (mounted) {
+        final msg = error.code == 'network_error'
+            ? 'Gagal terhubung ke Google. Periksa koneksi internet lalu coba lagi.'
+            : 'Login Google gagal (${error.code}).';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            backgroundColor: const Color(0xFFE8002D),
+          ),
+        );
+      }
     } finally {
       if (mounted)
         setState(
@@ -343,12 +376,18 @@ class _AuthPageState
   void _signInWithGoogle() => _handleSocialLogin(
     GoogleAuthProvider(),
   );
-  void _signInWithFacebook() => _handleSocialLogin(
-    FacebookAuthProvider(),
-  );
-  void _signInWithTwitter() => _handleSocialLogin(
-    TwitterAuthProvider(),
-  );
+  void _showUnavailable() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Fitur ini belum tersedia')),
+    );
+  }
+
+  void _signInWithFacebook() => kIsWeb
+      ? _handleSocialLogin(FacebookAuthProvider())
+      : _showUnavailable();
+  void _signInWithTwitter() => kIsWeb
+      ? _handleSocialLogin(TwitterAuthProvider())
+      : _showUnavailable();
 
   @override
   Widget build(

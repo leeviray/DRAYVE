@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_glass_morphism/flutter_glass_morphism.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
@@ -675,7 +674,7 @@ class _LandingPageState
                             ),
                             child: ClipRRect(
                             borderRadius: BorderRadius.circular(24),
-                            child: GlassMorphismContainer(
+                            child: AdaptiveGlass(
                             padding: EdgeInsets.zero,
                             child: AnimatedContainer(
                               duration: const Duration(

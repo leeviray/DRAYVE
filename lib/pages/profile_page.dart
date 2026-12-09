@@ -436,11 +436,16 @@ class _ProfilePageState
                                       width: 120,
                                       height: 120,
                                     )
-                                  : Image.asset(
-                                      'assets/images/default_profile.webp',
-                                      fit: BoxFit.cover,
+                                  : Container(
                                       width: 120,
                                       height: 120,
+                                      color: const Color(0xFF2A2D34),
+                                      alignment: Alignment.center,
+                                      child: const Icon(
+                                        Icons.person,
+                                        size: 64,
+                                        color: Colors.white70,
+                                      ),
                                     ),
                             ),
                           ),

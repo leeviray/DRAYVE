@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_glass_morphism/flutter_glass_morphism.dart';
@@ -8,6 +9,7 @@ import 'providers/favorite_provider.dart';
 import 'styles/colors.dart';
 import 'pages/splash_screen.dart';
 import 'firebase_options.dart';
+import 'services/notification_service.dart';
 
 Future<
   void
@@ -18,6 +20,8 @@ main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    // FCM khusus mobile; tidak di-await agar startup tidak tertahan.
+    if (!kIsWeb) NotificationService.init();
   } catch (
     e
   ) {

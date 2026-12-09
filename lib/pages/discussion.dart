@@ -1,3 +1,6 @@
+import 'dart:async' show unawaited;
+
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -28,6 +31,25 @@ class _DiscussionTabState
         > {
   final TextEditingController _messageController = TextEditingController();
   bool _isSending = false;
+
+  Future<void> _notifyComment({
+    required String driverName,
+    required String userName,
+    required String comment,
+  }) async {
+    try {
+      await Dio().post(
+        'https://drayve-notif-api.vercel.app/api/notify',
+        data: {
+          'driverName': driverName,
+          'userName': userName,
+          'comment': comment,
+        },
+      );
+    } catch (e) {
+      debugPrint('Notify API error: $e');
+    }
+  }
 
   Future<
     void
@@ -60,6 +82,10 @@ class _DiscussionTabState
       () => _isSending = true,
     );
 
+    final userName =
+        currentUser.displayName ??
+        'F1 Fan';
+
     try {
       await FirebaseFirestore.instance
           .collection(
@@ -73,9 +99,7 @@ class _DiscussionTabState
           )
           .add({
             'uid': currentUser.uid,
-            'userName':
-                currentUser.displayName ??
-                'F1 Fan',
+            'userName': userName,
             'photoURL':
                 currentUser.photoURL ??
                 '', // Menyimpan foto profil pengguna
@@ -84,6 +108,13 @@ class _DiscussionTabState
           });
 
       _messageController.clear();
+      unawaited(
+        _notifyComment(
+          driverName: widget.driverName,
+          userName: userName,
+          comment: text,
+        ),
+      );
     } catch (
       e
     ) {
@@ -404,7 +435,7 @@ class _DiscussionTabState
       backgroundImage: (photoUrl != null && photoUrl.isNotEmpty)
           ? (kIsWeb
               ? NetworkImage(photoUrl) as ImageProvider
-              : CachedNetworkImageProvider(photoUrl))
+              : CachedNetworkImageProvider(photoUrl, maxWidth: kIsWeb ? null : 160))
           : null,
       child: (photoUrl == null || photoUrl.isEmpty)
           ? Text(

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -263,20 +264,12 @@ class _DriverCardState
               final size = constraints.biggest;
               return MouseRegion(
                 cursor: SystemMouseCursors.click,
-                onEnter:
-                    (
-                      _,
-                    ) => setState(
-                      () => _hovered = true,
-                    ),
-                onHover:
-                    (
-                      e,
-                    ) => _onHover(
-                      e,
-                      size,
-                    ),
-                onExit: _onExit,
+                // Efek tilt/hover kursor hanya untuk Web.
+                onEnter: kIsWeb
+                    ? (_) => setState(() => _hovered = true)
+                    : null,
+                onHover: kIsWeb ? (e) => _onHover(e, size) : null,
+                onExit: kIsWeb ? _onExit : null,
                 child: GestureDetector(
                   onTapDown:
                       (

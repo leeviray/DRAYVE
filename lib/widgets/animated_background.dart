@@ -49,7 +49,9 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
     super.initState();
     _ticker = createTicker(_onTick);
     // Menangkap semua event pointer (baik hover tanpa klik maupun drag/move)
-    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    if (kIsWeb) {
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    }
   }
 
   @override
@@ -67,13 +69,16 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
 
   @override
   void dispose() {
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    if (kIsWeb) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    }
     _ticker.dispose();
     _scene.dispose();
     super.dispose();
   }
 
-  bool get _shouldAnimate => !widget.paused && !_reduceMotion;
+  // Mobile: animasi dimatikan (background statis) agar tidak repaint tiap frame.
+  bool get _shouldAnimate => kIsWeb && !widget.paused && !_reduceMotion;
 
   void _syncTicker() {
     if (_shouldAnimate && !_ticker.isActive) {
@@ -122,6 +127,38 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
 
   @override
   Widget build(BuildContext context) {
+    if (!kIsWeb) {
+      // Versi mobile: gradasi statis + kolase, tanpa ticker/parallax/glow.
+      return RepaintBoundary(
+        child: IgnorePointer(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(painter: _BlobPainter(_scene)),
+              Image.asset(
+                'assets/images/bgnice.webp',
+                fit: BoxFit.cover,
+                cacheWidth: 1080,
+                color: const Color(0x26D9D9D9),
+                colorBlendMode: BlendMode.modulate,
+                gaplessPlayback: true,
+                errorBuilder: (context, error, stackTrace) =>
+                    const SizedBox.shrink(),
+              ),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    radius: 1.15,
+                    colors: [Colors.transparent, Color(0x99000000)],
+                    stops: [0.45, 1.0],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return MouseRegion(
       opaque: false,
       onHover: (e) => _pointerGlobal = e.position,
@@ -379,7 +416,9 @@ class _CursorGlowOverlayState extends State<CursorGlowOverlay>
   void initState() {
     super.initState();
     _ticker = createTicker(_onTick);
-    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    if (kIsWeb) {
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    }
   }
 
   @override
@@ -397,13 +436,16 @@ class _CursorGlowOverlayState extends State<CursorGlowOverlay>
 
   @override
   void dispose() {
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    if (kIsWeb) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    }
     _ticker.dispose();
     _scene.dispose();
     super.dispose();
   }
 
-  bool get _shouldAnimate => !widget.paused && !_reduceMotion;
+  // Mobile: animasi dimatikan (background statis) agar tidak repaint tiap frame.
+  bool get _shouldAnimate => kIsWeb && !widget.paused && !_reduceMotion;
 
   void _syncTicker() {
     if (_shouldAnimate && !_ticker.isActive) {
@@ -443,6 +485,8 @@ class _CursorGlowOverlayState extends State<CursorGlowOverlay>
 
   @override
   Widget build(BuildContext context) {
+    // Tidak ada kursor di layar sentuh.
+    if (!kIsWeb) return const SizedBox.shrink();
     return MouseRegion(
       opaque: false,
       onHover: (e) => _pointerGlobal = e.position,

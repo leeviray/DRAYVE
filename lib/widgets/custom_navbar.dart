@@ -1,3 +1,6 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_glass_morphism/flutter_glass_morphism.dart';
 
@@ -36,8 +39,41 @@ class GlassNavbar extends StatelessWidget {
         borderRadius: radius,
         child: CustomPaint(
           foregroundPainter: _GlassBorderPainter(radius: borderRadius),
-          child: GlassMorphismContainer(
+          child: AdaptiveGlass(
             padding: padding,
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Glassmorphism penuh di Web; di mobile tetap blur (BackdropFilter) dengan
+/// sigma lebih kecil agar GPU Android tetap ringan saat scroll.
+class AdaptiveGlass extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+
+  const AdaptiveGlass({
+    super.key,
+    required this.child,
+    this.padding = EdgeInsets.zero,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return GlassMorphismContainer(padding: padding, child: child);
+    }
+    // Mobile: blur lebih ringan (sigma 10) dan diisolasi dengan RepaintBoundary.
+    return RepaintBoundary(
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: padding,
+            color: Colors.white.withOpacity(0.08),
             child: child,
           ),
         ),

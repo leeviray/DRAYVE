@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "296470902325-air6n36ck0qr2fprke3uipl55djimjjk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.drayve",
+            "certificate_hash": "2d354daeddf38d402314caa2b18179f75551cb3a"
+          }
+        },
+        {
           "client_id": "296470902325-vkbo7dbfhsp5ijig1cr3pdg16hfm67q9.apps.googleusercontent.com",
           "client_type": 3
         }
