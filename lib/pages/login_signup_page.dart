@@ -403,9 +403,7 @@ class _AuthPageState
         ? screenWidth *
               0.9
         : 900;
-    double formHeight = isMobile
-        ? 700
-        : 650;
+    const double formHeight = 650;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -414,60 +412,146 @@ class _AuthPageState
           const Positioned.fill(
             child: AnimatedBackground(),
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(
-                24.0,
-              ),
-              child: IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_ios,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                onPressed: () => Navigator.pop(
-                  context,
-                ),
-              ),
-            ),
-          ),
-          Center(
-            child: Container(
-              width: formWidth,
-              height: formHeight,
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(
-                  0.75,
-                ),
-                borderRadius: BorderRadius.circular(
-                  24,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(
-                      0.5,
+          if (isMobile)
+            SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
                     ),
-                    blurRadius: 30,
-                    offset: const Offset(
-                      0,
-                      15,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => Navigator.pop(context),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.arrow_back_ios,
+                                color: Colors.white,
+                                size: 16,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'BACK',
+                                style: GoogleFonts.montserrat(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  letterSpacing: 1.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Container(
+                          width: formWidth,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 24,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.75),
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.5),
+                                blurRadius: 30,
+                                offset: const Offset(0, 15),
+                              ),
+                            ],
+                          ),
+                          child: _buildMobileView(),
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(
-                  24,
+            )
+          else ...[
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(
+                  24.0,
                 ),
-                child: isMobile
-                    ? _buildMobileView()
-                    : _buildDesktopSlidingView(
-                        formWidth,
-                        formHeight,
-                      ),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => Navigator.pop(context),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.arrow_back_ios,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'BACK',
+                          style: GoogleFonts.montserrat(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+            Center(
+              child: Container(
+                width: formWidth,
+                height: formHeight,
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(
+                    0.75,
+                  ),
+                  borderRadius: BorderRadius.circular(
+                    24,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(
+                        0.5,
+                      ),
+                      blurRadius: 30,
+                      offset: const Offset(
+                        0,
+                        15,
+                      ),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                    24,
+                  ),
+                  child: _buildDesktopSlidingView(
+                    formWidth,
+                    formHeight,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -529,75 +613,198 @@ class _AuthPageState
   }
 
   Widget _buildMobileView() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(
-        32,
-      ),
-      child: isSignIn
-          ? Column(
-              children: [
-                _buildSignInForm(),
-                const SizedBox(
-                  height: 32,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text(
+          'DRAYVE',
+          style: TextStyle(
+            fontFamily: 'Ethnocentric',
+            fontStyle: FontStyle.italic,
+            fontSize: 24,
+            color: Color(0xFFE8002D),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          isSignIn ? 'Welcome Back' : 'Create Account',
+          maxLines: 1,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          isSignIn
+              ? 'Login to continue to your account'
+              : 'Create your DRAYVE account',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.montserrat(
+            color: Colors.white60,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 24),
+        Form(
+          key: isSignIn ? _signInFormKey : _signUpFormKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!isSignIn) ...[
+                _buildTextField(
+                  Icons.person_outline,
+                  'Name',
+                  controller: _signUpNameController,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your name';
+                    }
+                    return null;
+                  },
                 ),
-                const Divider(
-                  color: Colors.white24,
-                ),
-                const SizedBox(
-                  height: 16,
-                ),
-                Text(
-                  "Don't have an account?",
-                  style: GoogleFonts.montserrat(
-                    color: Colors.white54,
-                  ),
-                ),
-                TextButton(
-                  onPressed: toggleView,
-                  child: Text(
-                    "SIGN UP NOW",
-                    style: GoogleFonts.montserrat(
-                      color: const Color(
-                        0xFFE8002D,
+                const SizedBox(height: 14),
+              ],
+              _buildTextField(
+                Icons.email_outlined,
+                'Email',
+                controller: isSignIn
+                    ? _signInEmailController
+                    : _signUpEmailController,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your email';
+                  }
+                  if (!value.contains('@')) {
+                    return 'Email must contain @';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+              _buildTextField(
+                Icons.lock_outline,
+                'Password',
+                controller: isSignIn
+                    ? _signInPasswordController
+                    : _signUpPasswordController,
+                isPassword: true,
+                isObscure: isSignIn
+                    ? _obscureSignInPassword
+                    : _obscureSignUpPassword,
+                onTogglePassword: () => setState(() {
+                  if (isSignIn) {
+                    _obscureSignInPassword = !_obscureSignInPassword;
+                  } else {
+                    _obscureSignUpPassword = !_obscureSignUpPassword;
+                  }
+                }),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your password';
+                  }
+                  if (value.length < 6) {
+                    return 'Password must be at least 6 characters';
+                  }
+                  return null;
+                },
+              ),
+              if (isSignIn) ...[
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: GestureDetector(
+                    onTap: _handleForgotPassword,
+                    child: Text(
+                      'Forgot your password?',
+                      style: GoogleFonts.montserrat(
+                        color: Colors.white54,
+                        fontSize: 12,
                       ),
-                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ],
-            )
-          : Column(
-              children: [
-                _buildSignUpForm(),
-                const SizedBox(
-                  height: 32,
-                ),
-                const Divider(
-                  color: Colors.white24,
-                ),
-                const SizedBox(
-                  height: 16,
-                ),
-                Text(
-                  "Already have an account?",
-                  style: GoogleFonts.montserrat(
-                    color: Colors.white54,
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: isSignIn ? _submitSignIn : _submitSignUp,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFE8002D),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
                   ),
-                ),
-                TextButton(
-                  onPressed: toggleView,
                   child: Text(
-                    "LOGIN HERE",
+                    isSignIn ? 'LOGIN' : 'SIGN UP',
                     style: GoogleFonts.montserrat(
-                      color: const Color(
-                        0xFFE8002D,
-                      ),
                       fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5,
                     ),
                   ),
                 ),
-              ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            const Expanded(child: Divider(color: Colors.white24)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                'OR CONTINUE WITH',
+                style: GoogleFonts.montserrat(
+                  color: Colors.white54,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
+            const Expanded(child: Divider(color: Colors.white24)),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _buildSocialIcons(),
+        const SizedBox(height: 20),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              isSignIn
+                  ? "Don't have an account? "
+                  : 'Already have an account? ',
+              style: GoogleFonts.montserrat(
+                color: Colors.white60,
+                fontSize: 13,
+              ),
+            ),
+            TextButton(
+              onPressed: toggleView,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                isSignIn ? 'Sign Up' : 'Login',
+                style: GoogleFonts.montserrat(
+                  color: const Color(0xFFE8002D),
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
