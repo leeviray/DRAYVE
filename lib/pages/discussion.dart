@@ -155,7 +155,7 @@ class _DiscussionTabState
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: paddingH,
-        vertical: 40.0,
+        vertical: widget.isMobile ? 24.0 : 40.0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,12 +182,12 @@ class _DiscussionTabState
               fontSize: 16,
             ),
           ),
-          const SizedBox(
-            height: 32,
+          SizedBox(
+            height: widget.isMobile ? 16 : 32,
           ),
 
           Container(
-            height: 400,
+            height: widget.isMobile ? 330 : 400,
             decoration: BoxDecoration(
               color:
                   const Color(

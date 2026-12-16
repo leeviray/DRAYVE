@@ -1259,41 +1259,44 @@ class _TeamHero
                   // nama pembalap
                   Positioned(
                     top: driversTop,
-                    left: 0,
-                    right: 0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (
-                          int i = 0;
-                          i <
-                              team.drivers.length;
-                          i++
-                        ) ...[
-                          if (i >
-                              0)
-                            Container(
-                              width: 1,
-                              height: 20,
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: 16,
+                    left: 16,
+                    right: 16,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (
+                            int i = 0;
+                            i <
+                                team.drivers.length;
+                            i++
+                          ) ...[
+                            if (i >
+                                0)
+                              Container(
+                                width: 1,
+                                height: 20,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                color: Colors.white.withOpacity(
+                                  0.35,
+                                ),
                               ),
-                              color: Colors.white.withOpacity(
-                                0.35,
+                            Text(
+                              team.drivers[i].name,
+                              style: GoogleFonts.montserrat(
+                                fontSize: isMobile
+                                    ? 13
+                                    : 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
                               ),
                             ),
-                          Text(
-                            team.drivers[i].name,
-                            style: GoogleFonts.montserrat(
-                              fontSize: isMobile
-                                  ? 13
-                                  : 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ],

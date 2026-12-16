@@ -101,6 +101,10 @@ class _AuthPageState
     } on FirebaseAuthException catch (
       error
     ) {
+      if (error.code == 'popup-closed-by-user' ||
+          error.code == 'cancelled-popup-request') {
+        return;
+      }
       _showAuthError(
         error,
       );
@@ -119,9 +123,14 @@ class _AuthPageState
       'weak-password' => 'Password terlalu lemah. Gunakan minimal 6 karakter.',
       'operation-not-allowed' => 'Metode otentikasi belum diaktifkan di Firebase.',
       'network-request-failed' => 'Koneksi internet bermasalah. Coba lagi.',
-      _ =>
-        error.message ??
-            'Terjadi kesalahan. Silakan coba lagi.',
+      'popup-blocked' => 'Pop-up login diblokir browser. Izinkan pop-up lalu coba lagi.',
+      'unauthorized-domain' => 'Domain ini belum diizinkan di Firebase Authentication.',
+      'internal-error' => 'Akses Firebase Auth ditolak di domain ini (cek HTTP Referrer API Key untuk localhost di Google Cloud Console).',
+      _ => (error.message != null &&
+              error.message!.trim().isNotEmpty &&
+              error.message!.trim() != 'Error')
+          ? error.message!
+          : 'Autentikasi gagal (${error.code}). Silakan coba lagi.',
     };
     if (!mounted) return;
     ScaffoldMessenger.of(
@@ -180,6 +189,10 @@ class _AuthPageState
     } on FirebaseAuthException catch (
       error
     ) {
+      if (error.code == 'popup-closed-by-user' ||
+          error.code == 'cancelled-popup-request') {
+        return;
+      }
       _showAuthError(
         error,
       );
@@ -247,6 +260,10 @@ class _AuthPageState
     } on FirebaseAuthException catch (
       error
     ) {
+      if (error.code == 'popup-closed-by-user' ||
+          error.code == 'cancelled-popup-request') {
+        return;
+      }
       _showAuthError(
         error,
       );
@@ -349,6 +366,10 @@ class _AuthPageState
     } on FirebaseAuthException catch (
       error
     ) {
+      if (error.code == 'popup-closed-by-user' ||
+          error.code == 'cancelled-popup-request') {
+        return;
+      }
       _showAuthError(
         error,
       );
@@ -374,20 +395,22 @@ class _AuthPageState
   }
 
   void _signInWithGoogle() => _handleSocialLogin(
-    GoogleAuthProvider(),
+    GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'}),
   );
   void _showUnavailable() {
+    ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Fitur ini belum tersedia')),
+      SnackBar(
+        content: Text(
+          'Fitur ini belum tersedia',
+          style: GoogleFonts.montserrat(),
+        ),
+      ),
     );
   }
 
-  void _signInWithFacebook() => kIsWeb
-      ? _handleSocialLogin(FacebookAuthProvider())
-      : _showUnavailable();
-  void _signInWithTwitter() => kIsWeb
-      ? _handleSocialLogin(TwitterAuthProvider())
-      : _showUnavailable();
+  void _signInWithFacebook() => _showUnavailable();
+  void _signInWithTwitter() => _showUnavailable();
 
   @override
   Widget build(

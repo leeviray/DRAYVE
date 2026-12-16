@@ -250,132 +250,142 @@ class _DriverDetailPageState
                 bottom: false,
                 child: GlassNavbar(
                   margin: EdgeInsets.fromLTRB(
-                    isMobile ? 16 : 24,
+                    isMobile
+                        ? 16
+                        : 24,
                     8,
-                    isMobile ? 16 : 24,
+                    isMobile
+                        ? 16
+                        : 24,
                     8,
                   ),
                   padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 18 : 28,
-                    vertical: isMobile ? 6 : 14,
+                    horizontal: isMobile
+                        ? 18
+                        : 28,
+                    vertical: isMobile
+                        ? 6
+                        : 14,
                   ),
-                  borderRadius: isMobile ? 24 : 32,
+                  borderRadius: isMobile
+                      ? 24
+                      : 32,
                   child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: GestureDetector(
-                            onTap: () => Navigator.pop(
-                              context,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.arrow_back_ios,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: () => Navigator.pop(
+                            context,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.arrow_back_ios,
+                                color: Colors.white,
+                                size: 16,
+                              ),
+                              const SizedBox(
+                                width: 8,
+                              ),
+                              Text(
+                                'BACK',
+                                style: GoogleFonts.montserrat(
                                   color: Colors.white,
-                                  size: 16,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  letterSpacing: 1.5,
                                 ),
-                                const SizedBox(
-                                  width: 8,
-                                ),
-                                Text(
-                                  'BACK',
-                                  style: GoogleFonts.montserrat(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                    letterSpacing: 1.5,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
+                      ),
 
-                        if (isMobile)
-                          IconButton(
-                            icon: AnimatedSwitcher(
-                              duration: const Duration(
-                                milliseconds: 300,
-                              ),
-                              transitionBuilder:
-                                  (
-                                    child,
-                                    anim,
-                                  ) => RotationTransition(
-                                    turns:
-                                        child.key ==
-                                            const ValueKey(
-                                              'close',
-                                            )
-                                        ? Tween<
-                                                double
-                                              >(
-                                                begin: 0.5,
-                                                end: 1,
-                                              )
-                                              .animate(
-                                                anim,
-                                              )
-                                        : Tween<
-                                                double
-                                              >(
-                                                begin: 0.5,
-                                                end: 1,
-                                              )
-                                              .animate(
-                                                anim,
-                                              ),
-                                    child: FadeTransition(
-                                      opacity: anim,
-                                      child: child,
-                                    ),
-                                  ),
-                              child: Icon(
-                                _isMobileMenuOpen
-                                    ? Icons.close
-                                    : Icons.menu,
-                                key: ValueKey(
-                                  _isMobileMenuOpen
-                                      ? 'close'
-                                      : 'menu',
-                                ),
-                                color: Colors.white,
-                                size: 28,
-                              ),
+                      if (isMobile)
+                        IconButton(
+                          icon: AnimatedSwitcher(
+                            duration: const Duration(
+                              milliseconds: 300,
                             ),
-                            onPressed: () {
-                              setState(() {
-                                _isMobileMenuOpen = !_isMobileMenuOpen;
-                              });
-                            },
-                          )
-                        else
-                          Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                _buildNavTab(
-                                  'Statistics',
+                            transitionBuilder:
+                                (
+                                  child,
+                                  anim,
+                                ) => RotationTransition(
+                                  turns:
+                                      child.key ==
+                                          const ValueKey(
+                                            'close',
+                                          )
+                                      ? Tween<
+                                              double
+                                            >(
+                                              begin: 0.5,
+                                              end: 1,
+                                            )
+                                            .animate(
+                                              anim,
+                                            )
+                                      : Tween<
+                                              double
+                                            >(
+                                              begin: 0.5,
+                                              end: 1,
+                                            )
+                                            .animate(
+                                              anim,
+                                            ),
+                                  child: FadeTransition(
+                                    opacity: anim,
+                                    child: child,
+                                  ),
                                 ),
-                                _buildNavTab(
-                                  'Biography',
-                                ),
-                                _buildNavTab(
-                                  'Latest Post',
-                                ),
-                                _buildNavTab(
-                                  'Discussion',
-                                ),
-                              ],
+                            child: Icon(
+                              _isMobileMenuOpen
+                                  ? Icons.close
+                                  : Icons.menu,
+                              key: ValueKey(
+                                _isMobileMenuOpen
+                                    ? 'close'
+                                    : 'menu',
+                              ),
+                              color: Colors.white,
+                              size: 28,
                             ),
                           ),
-                      ],
-                    ),
+                          onPressed: () {
+                            setState(() {
+                              _isMobileMenuOpen = !_isMobileMenuOpen;
+                            });
+                          },
+                        )
+                      else
+                        Expanded(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              _buildNavTab(
+                                'Statistics',
+                              ),
+                              _buildNavTab(
+                                'Biography',
+                              ),
+                              _buildNavTab(
+                                'Latest Post',
+                              ),
+                              _buildNavTab(
+                                'Discussion',
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 ),
+              ),
 
               // ==========================================
               // SCROLLABLE CONTENT & MOBILE OVERLAY
@@ -391,8 +401,9 @@ class _DriverDetailPageState
                           // HERO SECTION
                           Container(
                             height: isMobile
-                                ? 550
+                                ? 250
                                 : 500,
+                            clipBehavior: Clip.hardEdge,
                             decoration: BoxDecoration(
                               gradient: _getTeamGradient(
                                 widget.driver.tim,
@@ -403,37 +414,38 @@ class _DriverDetailPageState
                                 // Nomor Mobil Background
                                 Positioned(
                                   right: isMobile
-                                      ? -10
+                                      ? -4
                                       : 50,
                                   top: isMobile
-                                      ? 10
+                                      ? 8
                                       : null, // <--- TAMBAHKAN INI: Di mobile posisinya nempel atas
                                   bottom: isMobile
                                       ? null
                                       : -20, // <--- UBAH INI: Di mobile bottom-nya dinonaktifkan (null)
-                                  child: Text(
-                                    widget.driver.nomorMobil.toString(),
-                                    style: GoogleFonts.montserrat(
-                                      // Ukuran font diperkecil sedikit di mobile agar pas di pojok atas
-                                      fontSize: isMobile
-                                          ? 180
-                                          : 450,
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.black.withValues(
-                                        alpha: 0.12,
-                                      ),
-                                      height: 1.0,
-                                    ),
-                                  )
-                                      .animate()
-                                      .fade(
+                                  child:
+                                      Text(
+                                        widget.driver.nomorMobil.toString(),
+                                        style: GoogleFonts.montserrat(
+                                          // Ukuran font diperkecil sedikit di mobile agar pas di pojok atas
+                                          fontSize: isMobile
+                                              ? 115
+                                              : 450,
+                                          fontWeight: FontWeight.w900,
+                                          color: Colors.black.withValues(
+                                            alpha: 0.12,
+                                          ),
+                                          height: 1.0,
+                                        ),
+                                      ).animate().fade(
                                         duration: 750.ms,
                                         curve: Curves.easeOut,
                                       ),
                                 ),
                                 Padding(
                                   padding: EdgeInsets.only(
-                                    top: 40,
+                                    top: isMobile
+                                        ? 20
+                                        : 40,
                                     left: isMobile
                                         ? 24
                                         : 80,
@@ -506,52 +518,60 @@ class _DriverDetailPageState
                       Align(
                         alignment: Alignment.topCenter,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                          ),
                           child: ClipRRect(
-                          borderRadius: BorderRadius.circular(24),
-                          child: AdaptiveGlass(
-                          padding: EdgeInsets.zero,
-                          child: AnimatedContainer(
-                            duration: const Duration(
-                              milliseconds: 350,
+                            borderRadius: BorderRadius.circular(
+                              24,
                             ),
-                            curve: Curves.easeOutCubic,
-                            height: _isMobileMenuOpen
-                                ? 270.0
-                                : 0.0,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.22),
-                                width: 1,
+                            child: AdaptiveGlass(
+                              padding: EdgeInsets.zero,
+                              child: AnimatedContainer(
+                                duration: const Duration(
+                                  milliseconds: 350,
+                                ),
+                                curve: Curves.easeOutCubic,
+                                height: _isMobileMenuOpen
+                                    ? 270.0
+                                    : 0.0,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: Colors.white.withOpacity(
+                                      0.22,
+                                    ),
+                                    width: 1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    24,
+                                  ),
+                                ),
+                                child: SingleChildScrollView(
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  child: Column(
+                                    children: [
+                                      _buildDropdownItem(
+                                        'Statistics',
+                                        Icons.analytics_outlined,
+                                      ),
+                                      _buildDropdownItem(
+                                        'Biography',
+                                        Icons.menu_book_rounded,
+                                      ),
+                                      _buildDropdownItem(
+                                        'Latest Post',
+                                        Icons.feed_outlined,
+                                      ),
+                                      _buildDropdownItem(
+                                        'Discussion',
+                                        Icons.forum_outlined,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                              borderRadius: BorderRadius.circular(24),
                             ),
-                            child: SingleChildScrollView(
-                              physics: const NeverScrollableScrollPhysics(),
-                              child: Column(
-                                children: [
-                                  _buildDropdownItem(
-                                    'Statistics',
-                                    Icons.analytics_outlined,
-                                  ),
-                                  _buildDropdownItem(
-                                    'Biography',
-                                    Icons.menu_book_rounded,
-                                  ),
-                                  _buildDropdownItem(
-                                    'Latest Post',
-                                    Icons.feed_outlined,
-                                  ),
-                                  _buildDropdownItem(
-                                    'Discussion',
-                                    Icons.forum_outlined,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          ),
                           ),
                         ),
                       ),
@@ -819,18 +839,32 @@ class _DriverDetailPageState
                 letterSpacing: 2.0,
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(
+              height: 32,
+            ),
             Container(
               height: 280,
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(
+                24,
+              ),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.03),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white12),
+                color: Colors.white.withValues(
+                  alpha: 0.03,
+                ),
+                borderRadius: BorderRadius.circular(
+                  20,
+                ),
+                border: Border.all(
+                  color: Colors.white12,
+                ),
               ),
               child: _F1RadarChart(
-                stats: _liveSeasonStats ?? detailStats.season2026,
-                themeColor: _getTeamGradient(widget.driver.tim).colors.first,
+                stats:
+                    _liveSeasonStats ??
+                    detailStats.season2026,
+                themeColor: _getTeamGradient(
+                  widget.driver.tim,
+                ).colors.first,
               ),
             ),
             const SizedBox(
@@ -1189,12 +1223,17 @@ class _DriverDetailPageState
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: GoogleFonts.montserrat(
-                color: Colors.white54,
-                fontSize: 14,
+            Expanded(
+              child: Text(
+                label,
+                style: GoogleFonts.montserrat(
+                  color: Colors.white54,
+                  fontSize: 14,
+                ),
               ),
+            ),
+            const SizedBox(
+              width: 12,
             ),
             Text(
               value,
@@ -1274,23 +1313,29 @@ class _DriverDetailPageState
             width:
                 w *
                 0.70, // Lebar mobil proporsional dengan layar
-            child: Image.asset(
-              widget.driver.fotoMobil,
-              fit: BoxFit.contain,
-              errorBuilder: (
-                context,
-                error,
-                stackTrace,
-              ) => const SizedBox(),
-            )
-                .animate(delay: 350.ms)
-                .fade(duration: 300.ms, curve: Curves.easeOut)
-                .slideX(
-                  begin: -1.5,
-                  end: 0,
-                  duration: 650.ms,
-                  curve: Curves.easeOutCubic,
-                ),
+            child:
+                Image.asset(
+                      widget.driver.fotoMobil,
+                      fit: BoxFit.contain,
+                      errorBuilder: (
+                        context,
+                        error,
+                        stackTrace,
+                      ) => const SizedBox(),
+                    )
+                    .animate(
+                      delay: 350.ms,
+                    )
+                    .fade(
+                      duration: 300.ms,
+                      curve: Curves.easeOut,
+                    )
+                    .slideX(
+                      begin: -1.5,
+                      end: 0,
+                      duration: 650.ms,
+                      curve: Curves.easeOutCubic,
+                    ),
           ),
 
           // --- 2. PEMBALAP (DEAD CENTER & EFEK TERPOTONG) ---
@@ -1303,168 +1348,178 @@ class _DriverDetailPageState
             height:
                 h *
                 1.9, // Besarkan 155% agar kepala tetap pas di atas
-            child: Transform.rotate(
-              angle: 0.0,
-              child: Image.asset(
-                widget.driver.fotoAset,
-                fit: BoxFit.contain,
-                alignment: Alignment.topCenter, // Jangkar fokus di kepala
-                errorBuilder: (
-                  context,
-                  error,
-                  stackTrace,
-                ) => const SizedBox(),
-              ),
-            )
-                .animate()
-                .fade(duration: 600.ms, curve: Curves.easeOut)
-                .slideY(
-                  begin: 0.4,
-                  end: 0,
-                  duration: 900.ms,
-                  curve: Curves.easeOutBack,
-                ),
+            child:
+                Transform.rotate(
+                      angle: 0.0,
+                      child: Image.asset(
+                        widget.driver.fotoAset,
+                        fit: BoxFit.contain,
+                        alignment: Alignment.topCenter, // Jangkar fokus di kepala
+                        errorBuilder: (
+                          context,
+                          error,
+                          stackTrace,
+                        ) => const SizedBox(),
+                      ),
+                    )
+                    .animate()
+                    .fade(
+                      duration: 600.ms,
+                      curve: Curves.easeOut,
+                    )
+                    .slideY(
+                      begin: 0.4,
+                      end: 0,
+                      duration: 900.ms,
+                      curve: Curves.easeOutBack,
+                    ),
           ),
 
           // --- 3. TEKS (Tetap di Kiri Bawah) ---
           Positioned(
             left: 0,
             bottom: 80,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Text(
-                  firstName,
-                  style: GoogleFonts.caveat(
-                    color: Colors.white,
-                    fontSize: 48,
-                    fontWeight: FontWeight.w400,
-                    height: 1.0,
-                    shadows: const [
-                      Shadow(
-                        color: Colors.black,
-                        blurRadius: 10.0,
-                        offset: Offset(
-                          2.0,
-                          2.0,
+            child:
+                Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          firstName,
+                          style: GoogleFonts.caveat(
+                            color: Colors.white,
+                            fontSize: 48,
+                            fontWeight: FontWeight.w400,
+                            height: 1.0,
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black,
+                                blurRadius: 10.0,
+                                offset: Offset(
+                                  2.0,
+                                  2.0,
+                                ),
+                              ),
+                              Shadow(
+                                color: Colors.black,
+                                blurRadius: 25.0,
+                              ),
+                              Shadow(
+                                color: Colors.black,
+                                blurRadius: 40.0,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Shadow(
-                        color: Colors.black,
-                        blurRadius: 25.0,
-                      ),
-                      Shadow(
-                        color: Colors.black,
-                        blurRadius: 40.0,
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  lastName.toUpperCase(),
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 72,
-                    fontWeight: FontWeight.w900,
-                    height: 1.0,
-                    shadows: const [
-                      Shadow(
-                        color: Colors.black,
-                        blurRadius: 10.0,
-                        offset: Offset(
-                          3.0,
-                          3.0,
+                        Text(
+                          lastName.toUpperCase(),
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: 72,
+                            fontWeight: FontWeight.w900,
+                            height: 1.0,
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black,
+                                blurRadius: 10.0,
+                                offset: Offset(
+                                  3.0,
+                                  3.0,
+                                ),
+                              ),
+                              Shadow(
+                                color: Colors.black,
+                                blurRadius: 30.0,
+                              ),
+                              Shadow(
+                                color: Colors.black,
+                                blurRadius: 50.0,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Shadow(
-                        color: Colors.black,
-                        blurRadius: 30.0,
-                      ),
-                      Shadow(
-                        color: Colors.black,
-                        blurRadius: 50.0,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 24,
-                ),
-                Row(
-                  children: [
-                    Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: 0.9,
+                        const SizedBox(
+                          height: 24,
+                        ),
+                        Row(
+                          children: [
+                            Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(
+                                      alpha: 0.9,
+                                    ),
+                                    blurRadius: 10.0,
+                                    spreadRadius: 2.0,
+                                    offset: const Offset(
+                                      2.0,
+                                      2.0,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Image.asset(
+                                'assets/images/flags/${widget.driver.negara}.webp',
+                                fit: BoxFit.cover,
+                                errorBuilder:
+                                    (
+                                      context,
+                                      error,
+                                      stackTrace,
+                                    ) => const Icon(
+                                      Icons.flag,
+                                      size: 16,
+                                      color: Colors.white,
+                                    ),
+                              ),
                             ),
-                            blurRadius: 10.0,
-                            spreadRadius: 2.0,
-                            offset: const Offset(
-                              2.0,
-                              2.0,
+                            const SizedBox(
+                              width: 12,
                             ),
-                          ),
-                        ],
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Image.asset(
-                        'assets/images/flags/${widget.driver.negara}.webp',
-                        fit: BoxFit.cover,
-                        errorBuilder:
-                            (
-                              context,
-                              error,
-                              stackTrace,
-                            ) => const Icon(
-                              Icons.flag,
-                              size: 16,
-                              color: Colors.white,
+                            Text(
+                              "${widget.driver.negara[0].toUpperCase()}${widget.driver.negara.substring(1)}  |  ${widget.driver.tim}  |  ${widget.driver.nomorMobil}",
+                              style: GoogleFonts.montserrat(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                shadows: const [
+                                  Shadow(
+                                    color: Colors.black,
+                                    blurRadius: 8.0,
+                                    offset: Offset(
+                                      2.0,
+                                      2.0,
+                                    ),
+                                  ),
+                                  Shadow(
+                                    color: Colors.black,
+                                    blurRadius: 20.0,
+                                  ),
+                                ],
+                              ),
                             ),
-                      ),
+                          ],
+                        ),
+                      ],
+                    )
+                    .animate(
+                      delay: 200.ms,
+                    )
+                    .fade(
+                      duration: 450.ms,
+                      curve: Curves.easeOut,
+                    )
+                    .slideY(
+                      begin: 0.15,
+                      end: 0,
+                      duration: 750.ms,
+                      curve: Curves.easeOutCubic,
                     ),
-                    const SizedBox(
-                      width: 12,
-                    ),
-                    Text(
-                      "${widget.driver.negara[0].toUpperCase()}${widget.driver.negara.substring(1)}  |  ${widget.driver.tim}  |  ${widget.driver.nomorMobil}",
-                      style: GoogleFonts.montserrat(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        shadows: const [
-                          Shadow(
-                            color: Colors.black,
-                            blurRadius: 8.0,
-                            offset: Offset(
-                              2.0,
-                              2.0,
-                            ),
-                          ),
-                          Shadow(
-                            color: Colors.black,
-                            blurRadius: 20.0,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            )
-                .animate(delay: 200.ms)
-                .fade(duration: 450.ms, curve: Curves.easeOut)
-                .slideY(
-                  begin: 0.15,
-                  end: 0,
-                  duration: 750.ms,
-                  curve: Curves.easeOutCubic,
-                ),
           ),
         ],
       ),
@@ -1481,11 +1536,12 @@ class _DriverDetailPageState
     final double w = MediaQuery.of(
       context,
     ).size.width;
-    final double h = 550.0; // Sesuai dengan tinggi container di build()
+    final double h = 250.0; // Sesuai dengan tinggi container di build()
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
+        // --- 1. MOBIL DI BELAKANG ---
         Positioned(
           bottom: 0,
           right: -24, // Melebar melebihi padding
@@ -1495,261 +1551,353 @@ class _DriverDetailPageState
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                // --- 1. MOBIL DI BELAKANG ---
                 Positioned(
                   left:
                       -w *
-                      0.15, // Beri margin negatif kiri-kanan agar mobil melebar
+                      0.05,
                   right:
                       -w *
-                      0.15,
-                  bottom:
-                      h *
-                      0.25, // Naikkan mobil agar pas di belakang punggung
-                  child: Transform.rotate(
-                    angle: -0.0,
-                    child: Image.asset(
-                      widget.driver.fotoMobil,
-                      fit: BoxFit.contain,
-                      errorBuilder: (
-                        context,
-                        error,
-                        stackTrace,
-                      ) => const SizedBox(),
-                    ),
-                  )
-                      .animate(delay: 350.ms)
-                      .fade(duration: 300.ms, curve: Curves.easeOut)
-                      .slideX(
-                        begin: -1.5,
-                        end: 0,
-                        duration: 650.ms,
-                        curve: Curves.easeOutCubic,
-                      ),
-                ),
-
-                // --- 2. PEMBALAP DEAD CENTER ---
-                Positioned(
-                  left: 0,
-                  right: 0, // Kunci kiri dan kanan
-                  bottom:
-                      -h *
-                      0.40, // Dorong ke bawah 40% (skala mobile tidak butuh sedalam desktop)
-                  height:
-                      h *
-                      1.40, // Besarkan proporsional (140% - 40% = 100%)
-                  child: Image.asset(
-                    widget.driver.fotoAset,
-                    fit: BoxFit.contain,
-                    alignment: Alignment.topCenter, // Jangkar di kepala
-                    errorBuilder: (
-                      context,
-                      error,
-                      stackTrace,
-                    ) => const SizedBox(),
-                  )
-                      .animate()
-                      .fade(duration: 600.ms, curve: Curves.easeOut)
-                      .slideY(
-                        begin: 0.4,
-                        end: 0,
-                        duration: 900.ms,
-                        curve: Curves.easeOutBack,
-                      ),
+                      0.05,
+                  bottom: 6,
+                  child:
+                      Transform.rotate(
+                            angle: -0.0,
+                            child: Image.asset(
+                              widget.driver.fotoMobil,
+                              fit: BoxFit.contain,
+                              errorBuilder: (
+                                context,
+                                error,
+                                stackTrace,
+                              ) => const SizedBox(),
+                            ),
+                          )
+                          .animate(
+                            delay: 350.ms,
+                          )
+                          .fade(
+                            duration: 300.ms,
+                            curve: Curves.easeOut,
+                          )
+                          .slideX(
+                            begin: -1.5,
+                            end: 0,
+                            duration: 650.ms,
+                            curve: Curves.easeOutCubic,
+                          ),
                 ),
               ],
             ),
           ),
         ),
 
-        // --- 3. TEKS (MENYUSUL, DI ATAS GAMBAR) ---
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              firstName,
-              style: GoogleFonts.caveat(
-                color: Colors.white,
-                fontSize: 32,
-                fontWeight: FontWeight.w400,
-                height: 1.0,
-                shadows: const [
-                  Shadow(
-                    color: Colors.black,
-                    blurRadius: 8.0,
-                    offset: Offset(
-                      1.0,
-                      1.0,
-                    ),
-                  ),
-                  Shadow(
-                    color: Colors.black,
-                    blurRadius: 20.0,
-                  ),
-                ],
-              ),
-            ),
-            Text(
-              lastName.toUpperCase(),
-              style: GoogleFonts.poppins(
-                color: Colors.white,
-                fontSize: 42,
-                fontWeight: FontWeight.w900,
-                height: 1.0,
-                shadows: const [
-                  Shadow(
-                    color: Colors.black,
-                    blurRadius: 10.0,
-                    offset: Offset(
-                      2.0,
-                      2.0,
-                    ),
-                  ),
-                  Shadow(
-                    color: Colors.black,
-                    blurRadius: 25.0,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(
-              height: 16,
-            ),
-            Row(
-              children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(
-                          alpha: 0.9,
-                        ),
-                        blurRadius: 8.0,
-                        spreadRadius: 1.0,
-                        offset: const Offset(
-                          1.0,
-                          1.0,
-                        ),
-                      ),
-                    ],
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Image.asset(
-                    'assets/images/flags/${widget.driver.negara}.webp',
-                    fit: BoxFit.cover,
-                    errorBuilder: (
-                      context,
-                      error,
-                      stackTrace,
-                    ) => const SizedBox(),
-                  ),
-                ),
-                const SizedBox(
-                  width: 8,
-                ),
-                Flexible(
-                  child: Text(
-                    "${widget.driver.negara[0].toUpperCase()}${widget.driver.negara.substring(1)} | ${widget.driver.tim}",
-                    style: GoogleFonts.montserrat(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      shadows: const [
-                        Shadow(
-                          color: Colors.black,
-                          blurRadius: 5.0,
-                          offset: Offset(
-                            1.0,
-                            1.0,
+        // --- 2. TEKS (DI ATAS MOBIL, DI BELAKANG PEMBALAP) ---
+        SizedBox(
+          width: double.infinity,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width:
+                  w *
+                  0.33,
+              child:
+                  Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            firstName,
+                            style: GoogleFonts.caveat(
+                              color: Colors.white,
+                              fontSize: 26,
+                              fontWeight: FontWeight.w400,
+                              height: 1.0,
+                              shadows: const [
+                                Shadow(
+                                  color: Colors.black,
+                                  blurRadius: 8.0,
+                                  offset: Offset(
+                                    1.0,
+                                    1.0,
+                                  ),
+                                ),
+                                Shadow(
+                                  color: Colors.black,
+                                  blurRadius: 20.0,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Shadow(
-                          color: Colors.black,
-                          blurRadius: 15.0,
-                        ),
-                      ],
-                    ),
-                    overflow: TextOverflow.ellipsis,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              lastName.toUpperCase(),
+                              style: GoogleFonts.poppins(
+                                color: Colors.white,
+                                fontSize: 34,
+                                fontWeight: FontWeight.w900,
+                                height: 1.0,
+                                shadows: const [
+                                  Shadow(
+                                    color: Colors.black,
+                                    blurRadius: 10.0,
+                                    offset: Offset(
+                                      2.0,
+                                      2.0,
+                                    ),
+                                  ),
+                                  Shadow(
+                                    color: Colors.black,
+                                    blurRadius: 25.0,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          Row(
+                            children: [
+                              Container(
+                                width: 22,
+                                height: 22,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                      blurRadius: 8.0,
+                                      spreadRadius: 1.0,
+                                      offset: const Offset(
+                                        1.0,
+                                        1.0,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Image.asset(
+                                  'assets/images/flags/${widget.driver.negara}.webp',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (
+                                    context,
+                                    error,
+                                    stackTrace,
+                                  ) => const SizedBox(),
+                                ),
+                              ),
+                              const SizedBox(
+                                width: 8,
+                              ),
+                              Flexible(
+                                child: Text(
+                                  "${widget.driver.negara[0].toUpperCase()}${widget.driver.negara.substring(1)} | ${widget.driver.tim}",
+                                  style: GoogleFonts.montserrat(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    shadows: const [
+                                      Shadow(
+                                        color: Colors.black,
+                                        blurRadius: 5.0,
+                                        offset: Offset(
+                                          1.0,
+                                          1.0,
+                                        ),
+                                      ),
+                                      Shadow(
+                                        color: Colors.black,
+                                        blurRadius: 15.0,
+                                      ),
+                                    ],
+                                  ),
+                                  maxLines: 2,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      )
+                      .animate(
+                        delay: 200.ms,
+                      )
+                      .fade(
+                        duration: 450.ms,
+                        curve: Curves.easeOut,
+                      )
+                      .slideY(
+                        begin: 0.15,
+                        end: 0,
+                        duration: 750.ms,
+                        curve: Curves.easeOutCubic,
+                      ),
+            ),
+          ),
+        ),
+
+        // --- 3. PEMBALAP DEAD CENTER (DI ATAS TULISAN) ---
+        Positioned(
+          bottom: 0,
+          right: -24,
+          left: -24,
+          child: IgnorePointer(
+            child: SizedBox(
+              height: h,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom:
+                        -h *
+                        0.65,
+                    height:
+                        h *
+                        1.60,
+                    child:
+                        Image.asset(
+                              widget.driver.fotoAset,
+                              fit: BoxFit.contain,
+                              alignment: Alignment.topCenter,
+                              errorBuilder: (
+                                context,
+                                error,
+                                stackTrace,
+                              ) => const SizedBox(),
+                            )
+                            .animate()
+                            .fade(
+                              duration: 600.ms,
+                              curve: Curves.easeOut,
+                            )
+                            .slideY(
+                              begin: 0.4,
+                              end: 0,
+                              duration: 900.ms,
+                              curve: Curves.easeOutBack,
+                            ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ],
-        )
-            .animate(delay: 200.ms)
-            .fade(duration: 450.ms, curve: Curves.easeOut)
-            .slideY(
-              begin: 0.15,
-              end: 0,
-              duration: 750.ms,
-              curve: Curves.easeOutCubic,
-            ),
+          ),
+        ),
       ],
     );
   }
 }
 
-class _F1RadarChart extends StatelessWidget {
+class _F1RadarChart
+    extends
+        StatelessWidget {
   final DriverSeasonStats stats;
   final Color themeColor;
 
   const _F1RadarChart({required this.stats, required this.themeColor});
 
   @override
-  Widget build(BuildContext context) {
-    final consistency = (stats.grandPrixRaces - stats.dnfs).toDouble();
+  Widget build(
+    BuildContext context,
+  ) {
+    final consistency =
+        (stats.grandPrixRaces -
+                stats.dnfs)
+            .toDouble();
 
     return RadarChart(
       RadarChartData(
         dataSets: [
           RadarDataSet(
-            fillColor: themeColor.withValues(alpha: 0.25),
+            fillColor: themeColor.withValues(
+              alpha: 0.25,
+            ),
             borderColor: themeColor,
             entryRadius: 4,
             dataEntries: [
-              RadarEntry(value: stats.grandPrixWins.toDouble()),
-              RadarEntry(value: stats.grandPrixPodiums.toDouble()),
-              RadarEntry(value: stats.grandPrixTop10s.toDouble()),
-              RadarEntry(value: consistency),
-              RadarEntry(value: stats.grandPrixPoles.toDouble()),
+              RadarEntry(
+                value: stats.grandPrixWins.toDouble(),
+              ),
+              RadarEntry(
+                value: stats.grandPrixPodiums.toDouble(),
+              ),
+              RadarEntry(
+                value: stats.grandPrixTop10s.toDouble(),
+              ),
+              RadarEntry(
+                value: consistency,
+              ),
+              RadarEntry(
+                value: stats.grandPrixPoles.toDouble(),
+              ),
             ],
             borderWidth: 2.5,
           ),
         ],
         radarBackgroundColor: Colors.transparent,
-        borderData: FlBorderData(show: false),
-        radarBorderData: const BorderSide(color: Colors.white12, width: 1.5),
+        borderData: FlBorderData(
+          show: false,
+        ),
+        radarBorderData: const BorderSide(
+          color: Colors.white12,
+          width: 1.5,
+        ),
         titlePositionPercentageOffset: 0.15,
         titleTextStyle: GoogleFonts.montserrat(
           color: Colors.white70,
           fontSize: 11,
           fontWeight: FontWeight.w600,
         ),
-        getTitle: (index, angle) {
-          switch (index) {
-            case 0:
-              return const RadarChartTitle(text: 'Wins');
-            case 1:
-              return const RadarChartTitle(text: 'Podiums');
-            case 2:
-              return const RadarChartTitle(text: 'Top 10s');
-            case 3:
-              return const RadarChartTitle(text: 'Consistency');
-            case 4:
-              return const RadarChartTitle(text: 'Poles');
-            default:
-              return const RadarChartTitle(text: '');
-          }
-        },
+        getTitle:
+            (
+              index,
+              angle,
+            ) {
+              switch (index) {
+                case 0:
+                  return const RadarChartTitle(
+                    text: 'Wins',
+                  );
+                case 1:
+                  return const RadarChartTitle(
+                    text: 'Podiums',
+                  );
+                case 2:
+                  return const RadarChartTitle(
+                    text: 'Top 10s',
+                  );
+                case 3:
+                  return const RadarChartTitle(
+                    text: 'Consistency',
+                  );
+                case 4:
+                  return const RadarChartTitle(
+                    text: 'Poles',
+                  );
+                default:
+                  return const RadarChartTitle(
+                    text: '',
+                  );
+              }
+            },
         tickCount: 5,
-        ticksTextStyle: const TextStyle(color: Colors.transparent),
-        tickBorderData: const BorderSide(color: Colors.white12),
-        gridBorderData: const BorderSide(color: Colors.white24, width: 1.5),
+        ticksTextStyle: const TextStyle(
+          color: Colors.transparent,
+        ),
+        tickBorderData: const BorderSide(
+          color: Colors.white12,
+        ),
+        gridBorderData: const BorderSide(
+          color: Colors.white24,
+          width: 1.5,
+        ),
       ),
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(
+        milliseconds: 600,
+      ),
       curve: Curves.easeOutCubic,
     );
   }

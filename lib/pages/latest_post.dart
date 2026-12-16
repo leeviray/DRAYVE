@@ -309,7 +309,7 @@ class _InteractivePostCardState
                 _openPhoto(
                   kIsWeb
                       ? NetworkImage(photoUrl) as ImageProvider
-                      : CachedNetworkImageProvider(photoUrl, maxWidth: kIsWeb ? null : 160),
+                      : CachedNetworkImageProvider(photoUrl),
                   "post-${widget.driverName}-${widget.postIndex}-${widget.post.content.hashCode}",
                 );
               },

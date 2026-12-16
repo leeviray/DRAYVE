@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -72,6 +73,8 @@ class _LandingPageState
   bool _ratingDialogOpen = false;
   bool _ratingStatusLoaded = false;
   late final Future<void> _ratingStatusFuture;
+  Offset? _mobileTapDownPos;
+  DateTime? _lastMobileTapRecorded;
 
   static const String _ratingCountKey = 'drayve_rating_count';
   static const String _ratingDoneKey = 'drayve_rating_done';
@@ -123,19 +126,40 @@ class _LandingPageState
     }
   }
 
+  void _onMobilePointerDown(PointerDownEvent e) {
+    if (kIsWeb || _ratingDialogOpen || _ratingAlreadySubmitted) return;
+    _mobileTapDownPos = e.position;
+  }
+
+  void _onMobilePointerUp(PointerUpEvent e) {
+    if (kIsWeb || _ratingDialogOpen || _ratingAlreadySubmitted) return;
+    final down = _mobileTapDownPos;
+    _mobileTapDownPos = null;
+    if (down == null || (e.position - down).distance >= 18) return;
+    final now = DateTime.now();
+    if (_lastMobileTapRecorded != null &&
+        now.difference(_lastMobileTapRecorded!).inMilliseconds < 350) {
+      return;
+    }
+    _lastMobileTapRecorded = now;
+    _recordMenuNavigation();
+  }
+
   Future<void> _recordMenuNavigation() async {
     await _ratingStatusFuture;
     if (!_ratingStatusLoaded || _ratingAlreadySubmitted || !mounted) return;
 
-    final prefs = await SharedPreferences.getInstance();
-    if (_ratingAlreadySubmitted || !mounted) return;
-
     _menuNavigationCount++;
-    await prefs.setInt(_ratingCountKey, _menuNavigationCount);
+    int deferredUntil = 0;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_ratingAlreadySubmitted || !mounted) return;
+      await prefs.setInt(_ratingCountKey, _menuNavigationCount);
+      deferredUntil = prefs.getInt(_ratingDeferredKey) ?? 0;
+    } catch (_) {}
 
     if (_menuNavigationCount < 10) return;
 
-    final deferredUntil = prefs.getInt(_ratingDeferredKey) ?? 0;
     final now = DateTime.now().millisecondsSinceEpoch;
     if (now >= deferredUntil && mounted && !_ratingDialogOpen) {
       await _showRatingDialog();
@@ -162,17 +186,20 @@ class _LandingPageState
               return AlertDialog(
                 backgroundColor: const Color(0xFF15151E),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                   side: const BorderSide(color: Colors.white12),
                 ),
                 titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-                actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                title: const Center(
+                contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                title: Center(
                   child: Text(
                     'Enjoying DRAYVE?',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white),
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 content: ConstrainedBox(
@@ -181,9 +208,14 @@ class _LandingPageState
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
+                        Text(
                           'Give us your rating!',
-                          style: TextStyle(color: Colors.white70),
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.montserrat(
+                            color: Colors.white70,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Row(
@@ -199,153 +231,238 @@ class _LandingPageState
                                     },
                               icon: Icon(
                                 index < selectedRating
-                                    ? Icons.star
-                                    : Icons.star_border,
-                                color: Colors.amber,
-                                size: 32,
+                                    ? Icons.star_rounded
+                                    : Icons.star_outline_rounded,
+                                color: const Color(0xFFFFC107),
+                                size: 36,
                               ),
                             );
                           }),
                         ),
+                        const SizedBox(height: 8),
                         TextField(
                           controller: commentController,
                           maxLines: 3,
                           maxLength: 1000,
-                          style: const TextStyle(color: Colors.white),
-                          decoration: const InputDecoration(
+                          style: GoogleFonts.montserrat(
+                            color: Colors.white,
+                            fontSize: 13.5,
+                          ),
+                          decoration: InputDecoration(
                             hintText: 'Your feedback (optional)',
-                            hintStyle: TextStyle(color: Colors.white54),
+                            hintStyle: GoogleFonts.montserrat(
+                              color: Colors.white38,
+                              fontSize: 13,
+                            ),
+                            counterStyle: GoogleFonts.montserrat(
+                              color: Colors.white38,
+                              fontSize: 11,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white.withValues(alpha: 0.05),
                             enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white24),
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: Colors.white24,
+                              ),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: Colors.red),
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFE8002D),
+                                width: 1.5,
+                              ),
                             ),
                           ),
                         ),
                         if (errorMessage != null) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 10),
                           Text(
                             errorMessage!,
-                            style: const TextStyle(color: Colors.redAccent),
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.montserrat(
+                              color: Colors.redAccent,
+                              fontSize: 12.5,
+                            ),
                           ),
                         ],
+                        const SizedBox(height: 16),
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          child: selectedRating > 0
+                              ? Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: SizedBox(
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      onPressed: isSubmitting
+                                          ? null
+                                          : () async {
+                                              setDialogState(() {
+                                                isSubmitting = true;
+                                                errorMessage = null;
+                                              });
+
+                                              try {
+                                                final auth =
+                                                    FirebaseAuth.instance;
+                                                User? user = auth.currentUser;
+                                                if (user == null) {
+                                                  await Navigator.push(
+                                                    dialogContext,
+                                                    DrayvePageRoute(
+                                                      builder: (_) =>
+                                                          const AuthPage(),
+                                                    ),
+                                                  );
+                                                  user = auth.currentUser;
+                                                  if (user == null) {
+                                                    if (dialogContext.mounted) {
+                                                      setDialogState(() {
+                                                        isSubmitting = false;
+                                                      });
+                                                    }
+                                                    return;
+                                                  }
+                                                }
+
+                                                await FirebaseFirestore
+                                                    .instance
+                                                    .collection('app_ratings')
+                                                    .add({
+                                                  'rating': selectedRating,
+                                                  'comment': commentController
+                                                      .text
+                                                      .trim(),
+                                                  'userId': user.uid,
+                                                  'createdAt': FieldValue
+                                                      .serverTimestamp(),
+                                                });
+
+                                                try {
+                                                  final prefs =
+                                                      await SharedPreferences
+                                                          .getInstance();
+                                                  await prefs.setBool(
+                                                    _ratingDoneKey,
+                                                    true,
+                                                  );
+                                                } catch (_) {}
+
+                                                _ratingAlreadySubmitted = true;
+
+                                                if (dialogContext.mounted) {
+                                                  Navigator.pop(dialogContext);
+                                                }
+                                                if (mounted) {
+                                                  ScaffoldMessenger.of(
+                                                    this.context,
+                                                  ).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        'Thank you for your feedback!',
+                                                        style: GoogleFonts
+                                                            .montserrat(),
+                                                      ),
+                                                      backgroundColor:
+                                                          const Color(
+                                                        0xFF218838,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
+                                              } catch (e) {
+                                                if (dialogContext.mounted) {
+                                                  setDialogState(() {
+                                                    isSubmitting = false;
+                                                    errorMessage =
+                                                        e is FirebaseException
+                                                            ? 'Firebase error (${e.code}): ${e.message ?? 'Please try again.'}'
+                                                            : 'Could not submit rating: $e';
+                                                  });
+                                                }
+                                              }
+                                            },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(
+                                          0xFFE8002D,
+                                        ),
+                                        foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 14,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            30,
+                                          ),
+                                        ),
+                                      ),
+                                      child: isSubmitting
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                            )
+                                          : Text(
+                                              'SUBMIT',
+                                              style: GoogleFonts.montserrat(
+                                                fontWeight: FontWeight.bold,
+                                                letterSpacing: 1.2,
+                                              ),
+                                            ),
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                        Center(
+                          child: TextButton(
+                            onPressed: isSubmitting
+                                ? null
+                                : () async {
+                                    try {
+                                      final prefs = await SharedPreferences
+                                          .getInstance();
+                                      final deferredUntil = DateTime.now()
+                                          .add(const Duration(days: 7))
+                                          .millisecondsSinceEpoch;
+                                      await prefs.setInt(
+                                        _ratingDeferredKey,
+                                        deferredUntil,
+                                      );
+                                    } catch (_) {}
+
+                                    if (dialogContext.mounted) {
+                                      Navigator.pop(dialogContext);
+                                    }
+                                  },
+                            child: Text(
+                              'Maybe Later',
+                              style: GoogleFonts.montserrat(
+                                color: Colors.white60,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ),
-                actions: [
-                  TextButton(
-                    onPressed: isSubmitting
-                        ? null
-                        : () async {
-                            final prefs =
-                                await SharedPreferences.getInstance();
-
-                            final deferredUntil = DateTime.now()
-                                .add(const Duration(days: 7))
-                                .millisecondsSinceEpoch;
-
-                            await prefs.setInt(
-                              _ratingDeferredKey,
-                              deferredUntil,
-                            );
-
-                            if (dialogContext.mounted) {
-                              Navigator.pop(dialogContext);
-                            }
-                          },
-                    child: const Text('Maybe Later'),
-                  ),
-                  ElevatedButton(
-                    onPressed: isSubmitting || selectedRating == 0
-                        ? null
-                        : () async {
-                            setDialogState(() {
-                              isSubmitting = true;
-                              errorMessage = null;
-                            });
-
-                            try {
-                              final auth = FirebaseAuth.instance;
-                              User? user = auth.currentUser;
-                              if (user == null) {
-                                await Navigator.push(
-                                  dialogContext,
-                                  DrayvePageRoute(
-                                    builder: (_) => const AuthPage(),
-                                  ),
-                                );
-                                user = auth.currentUser;
-                                if (user == null) {
-                                  if (dialogContext.mounted) {
-                                    setDialogState(() {
-                                      isSubmitting = false;
-                                    });
-                                  }
-                                  return;
-                                }
-                              }
-
-                              await FirebaseFirestore.instance
-                                  .collection('app_ratings')
-                                  .add({
-                                'rating': selectedRating,
-                                'comment': commentController.text.trim(),
-                                'userId': user.uid,
-                                'createdAt': FieldValue.serverTimestamp(),
-                              });
-
-                              final prefs =
-                                  await SharedPreferences.getInstance();
-
-                              await prefs.setBool(_ratingDoneKey, true);
-
-                              _ratingAlreadySubmitted = true;
-
-                              if (dialogContext.mounted) {
-                                Navigator.pop(dialogContext);
-                              }
-                              if (mounted) {
-                                ScaffoldMessenger.of(this.context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Thank you for your feedback!',
-                                    ),
-                                    backgroundColor: Color(0xFF218838),
-                                  ),
-                                );
-                              }
-                            } catch (e) {
-                              if (dialogContext.mounted) {
-                                setDialogState(() {
-                                  isSubmitting = false;
-                                  errorMessage = e is FirebaseException
-                                      ? 'Firebase error (${e.code}): ${e.message ?? 'Please try again.'}'
-                                      : 'Could not submit rating: $e';
-                                });
-                              }
-                            }
-                          },
-                    child: isSubmitting
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : const Text('Submit'),
-                  ),
-                ],
               );
             },
           );
         },
       );
     } finally {
-      commentController.dispose();
       _ratingDialogOpen = false;
+      // Tunda dispose hingga animasi tutup dialog selesai agar TextField tidak crash.
+      Future.delayed(const Duration(milliseconds: 350), commentController.dispose);
     }
   }
 
@@ -498,7 +615,11 @@ class _LandingPageState
       key: _scaffoldKey,
       backgroundColor: Colors.black,
       // endDrawer dihapus sepenuhnya
-      body: Stack(
+      body: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: kIsWeb ? null : _onMobilePointerDown,
+        onPointerUp: kIsWeb ? null : _onMobilePointerUp,
+        child: Stack(
         children: [
           const Positioned.fill(
             child: AnimatedBackground(),
@@ -682,7 +803,7 @@ class _LandingPageState
                               ),
                               curve: Curves.easeOutCubic,
                               height: _isMobileMenuOpen
-                                  ? 280.0
+                                  ? 330.0
                                   : 0.0,
                               width: double.infinity,
                               decoration: BoxDecoration(
@@ -736,6 +857,7 @@ class _LandingPageState
             ),
           ),
         ],
+      ),
       ),
     );
   }

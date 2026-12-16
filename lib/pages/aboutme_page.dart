@@ -38,8 +38,11 @@ class TeamMember {
   final String instagram;
   final String tiktok;
   final String github;
+  final double mobileScale;
+  final double mobileOffsetX;
+  final double mobileOffsetY;
 
-  const TeamMember({required this.name, required this.email, required this.portrait, required this.quote, this.instagram = '', this.tiktok = '', this.github = ''});
+  const TeamMember({required this.name, required this.email, required this.portrait, required this.quote, this.instagram = '', this.tiktok = '', this.github = '', this.mobileScale = 1.0, this.mobileOffsetX = 0.0, this.mobileOffsetY = 0.0});
 }
 
 const List<
@@ -63,6 +66,9 @@ teamMembers = [
     instagram: 'https://www.instagram.com/faadills?vrfl=MWxmYmZkcGdvODY0bw==',
     tiktok: 'https://www.tiktok.com/@fadillz67',
     github: 'https://github.com/fadilsss-ai',
+    mobileScale: 1.30,
+    mobileOffsetX: -0.10,
+    mobileOffsetY: 0.0,
   ),
   TeamMember(
     name: 'GIGIH JUANG\nPRANANTA', //GANTI INI REK
@@ -72,6 +78,9 @@ teamMembers = [
     instagram: 'https://www.instagram.com/gihh_jprn', //GANTI INI REK
     tiktok: 'https://www.tiktok.com/@kim_nyt', //GANTI INI REK
     github: 'https://github.com/Gigih-Juang', //GANTI INI REK
+    mobileScale: 2.05,
+    mobileOffsetX: 0.0,
+    mobileOffsetY: 0.0,
   ),
   TeamMember(
     name: 'PRAWIRA HABIB\nDEWANGGA', //GANTI INI REK
@@ -81,6 +90,9 @@ teamMembers = [
     instagram: 'https://www.instagram.com/dewasawithdewa/', //GANTI INI REK
     tiktok: 'https://www.tiktok.com/@youareback3', //GANTI INI REK
     github: 'https://github.com/dewanggaJunior', //GANTI INI REK
+    mobileScale: 1.15,
+    mobileOffsetX: 0.02,
+    mobileOffsetY: 0.0,
   ),
   TeamMember(
     name: 'ANGGITO SATRIO\nWICAKSONO', //GANTI INI REK
@@ -90,6 +102,9 @@ teamMembers = [
     instagram: 'https://www.instagram.com/angstrww/', //GANTI INI REK
     tiktok: 'https://www.tiktok.com/@gitohhz', //GANTI INI REK
     github: 'https://github.com/anggitosatrio', //GANTI INI REK
+    mobileScale: 1.05,
+    mobileOffsetX: 0.06,
+    mobileOffsetY: 0.0,
   ),
 ];
 
@@ -215,7 +230,7 @@ class AboutMePage
                 height: 24,
               ),
               Text(
-                "DRAYVE menawarkan pengalaman pengguna (user experience) yang melalui fitur-fitur berikut:",
+                "DRAYVE menawarkan pengalaman pengguna (user experience) yang lengkap melalui fitur-fitur berikut:",
                 style: GoogleFonts.montserrat(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -244,6 +259,16 @@ class AboutMePage
                 Icons.manage_accounts,
                 "4. Manajemen Profil Pribadi",
                 "Setelah berhasil masuk, status pengguna akan berubah. Tombol Login di sudut layar otomatis menjadi ikon Foto Profil. Pengguna memiliki ruang privasi sendiri untuk melihat akun mereka, mengedit nama (username), memperbarui email, dan mengatur profil mereka kapan saja.",
+              ),
+              _buildFeatureItem(
+                Icons.groups_outlined,
+                "5. Teams & Race Schedule 2026",
+                "Pantau klasemen tim konstruktor, spesifikasi mobil, hingga kalender lengkap 20 ronde balapan musim 2026 beserta hasil podium dan informasi sirkuit secara terintegrasi.",
+              ),
+              _buildFeatureItem(
+                Icons.notifications_active_outlined,
+                "6. Live Data & Real-Time Notifications",
+                "Data klasemen dan statistik pembalap tersinkronisasi langsung dengan API F1, dilengkapi notifikasi otomatis di Android setiap ada komentar baru di ruang diskusi.",
               ),
             ],
           ),
@@ -590,8 +615,9 @@ class _GlassCard
         StatelessWidget {
   final Widget child;
   final bool isPlaying;
+  final double borderRadius;
 
-  const _GlassCard({required this.child, required this.isPlaying});
+  const _GlassCard({required this.child, required this.isPlaying, this.borderRadius = 48});
 
   @override
   Widget
@@ -603,7 +629,7 @@ class _GlassCard
       Positioned.fill(
         child: ClipRRect(
           borderRadius: BorderRadius.circular(
-            48,
+            borderRadius,
           ),
           child: BackdropFilter(
             filter: ImageFilter.blur(
@@ -625,7 +651,7 @@ class _GlassCard
                         0.08,
                       ),
                 borderRadius: BorderRadius.circular(
-                  48,
+                  borderRadius,
                 ),
                 border: Border.all(
                   color: Colors.white.withOpacity(
@@ -797,6 +823,7 @@ class _MobileCard
     BuildContext context,
   ) => _GlassCard(
     isPlaying: isPlaying,
+    borderRadius: 24,
     child: LayoutBuilder(
       builder:
           (
@@ -808,49 +835,72 @@ class _MobileCard
             return Stack(
               clipBehavior: Clip.none,
               children: [
-                // FOTO PROFIL (Digeser lebih ke kanan dan lebih transparan agar tidak menutupi teks)
+                // FOTO PROFIL (Di tengah bawah, diperbesar proporsional)
                 Positioned(
-                  right:
-                      -width *
-                      0.35,
-                  bottom: -20,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
                   height:
                       height *
-                      0.85,
-                  width: width,
-                  child: _SlideSwitcher(
-                    index: index,
-                    direction: direction,
-                    delay: 0.12,
-                    distance: 0.35,
-                    child: SizedBox(
-                      width: width,
-                      height:
-                          height *
-                          0.85,
-                      child: Opacity(
-                        opacity: 0.65,
-                        child: _buildPortrait(
-                          member.portrait,
-                          alignment: Alignment.bottomRight,
+                      0.72,
+                  child: IgnorePointer(
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(
+                          24,
+                        ),
+                      ),
+                      child: _SlideSwitcher(
+                        index: index,
+                        direction: direction,
+                        delay: 0.12,
+                        distance: 0.35,
+                        child: SizedBox(
+                          width: width,
+                          height:
+                              height *
+                              0.72,
+                          child: Transform.translate(
+                            offset: Offset(
+                              width *
+                                  member.mobileOffsetX,
+                              height *
+                                  member.mobileOffsetY,
+                            ),
+                            child: Transform.scale(
+                              scale: member.mobileScale,
+                              alignment: Alignment.bottomCenter,
+                              child: _buildPortrait(
+                                member.portrait,
+                                alignment: Alignment.bottomCenter,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
+                // HEADPHONE ICON
+                Positioned(
+                  right: 16,
+                  bottom: 16,
+                  child: _AnimatedHeadphones(
+                    isPlaying: isPlaying,
+                    size: 32,
+                    opacity: 0.45,
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     20,
-                    24,
+                    28,
                     20,
-                    20,
+                    16,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Spacer(
-                        flex: 1,
-                      ),
                       _SlideSwitcher(
                         index: index,
                         direction: direction,
@@ -903,50 +953,45 @@ class _MobileCard
                           ),
                         ),
                       ),
-                      const Spacer(
-                        flex: 2,
-                      ),
-                      // AUDIO VISUALIZER
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: _AudioVisualizer(
-                          isPlaying: isPlaying,
-                          barHeight: 32,
+                      const Spacer(),
+                      // AUDIO VISUALIZER & MUSIC CONTROLS (Tengah bawah dekat border)
+                      Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _AudioVisualizer(
+                              isPlaying: isPlaying,
+                              barHeight: 28,
+                            ),
+                            const SizedBox(
+                              height: 8,
+                            ),
+                            SizedBox(
+                              width: 150,
+                              child: _MusicControls(
+                                isPlaying: isPlaying,
+                                onPrev: onPrev,
+                                onPlay: onPlay,
+                                onNext: onNext,
+                                size: 40,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(
-                        height: 12,
-                      ),
-                      // MUSIC CONTROLS (Ukurannya dikecilkan khusus Mobile)
-                      SizedBox(
-                        width: 150,
-                        child: _MusicControls(
-                          isPlaying: isPlaying,
-                          onPrev: onPrev,
-                          onPlay: onPlay,
-                          onNext: onNext,
-                          size: 44,
-                        ),
-                      ),
-                      const Spacer(
-                        flex: 1,
-                      ),
-                      // SOCIAL LINKS (Ukurannya dikecilkan khusus Mobile)
-                      _SocialLinks(
-                        member: member,
-                        size: 46,
                       ),
                     ],
                   ),
                 ),
-                // HEADPHONE ICON
+                // SOCIAL LINKS (Lebih kecil di pinggir kiri)
                 Positioned(
-                  right: 16,
-                  bottom: 16,
-                  child: _AnimatedHeadphones(
-                    isPlaying: isPlaying,
-                    size: 32,
-                    opacity: 0.45,
+                  left: 16,
+                  top:
+                      height *
+                      0.44,
+                  child: _SocialLinks(
+                    member: member,
+                    size: 30,
+                    direction: Axis.vertical,
                   ),
                 ),
               ],
@@ -1093,8 +1138,9 @@ class _SocialLinks
         StatelessWidget {
   final TeamMember member;
   final double size;
+  final Axis direction;
 
-  const _SocialLinks({required this.member, required this.size});
+  const _SocialLinks({required this.member, required this.size, this.direction = Axis.horizontal});
 
   Future<
     void
@@ -1116,11 +1162,23 @@ class _SocialLinks
   }
 
   @override
-  Widget
-  build(
+  Widget build(
     BuildContext context,
-  ) => Row(
-    children: [
+  ) {
+    final gap =
+        direction ==
+            Axis.vertical
+        ? SizedBox(
+            height:
+                size *
+                0.35,
+          )
+        : SizedBox(
+            width:
+                size *
+                0.35,
+          );
+    final items = [
       _SocialIcon(
         asset: ProfileContent.instagram,
         size: size,
@@ -1130,11 +1188,7 @@ class _SocialLinks
           member.instagram,
         ),
       ),
-      SizedBox(
-        width:
-            size *
-            0.35,
-      ),
+      gap,
       _SocialIcon(
         asset: ProfileContent.tiktok,
         order: 1,
@@ -1146,11 +1200,7 @@ class _SocialLinks
           member.tiktok,
         ),
       ),
-      SizedBox(
-        width:
-            size *
-            0.35,
-      ),
+      gap,
       _SocialIcon(
         asset: ProfileContent.github,
         order: 2,
@@ -1162,8 +1212,17 @@ class _SocialLinks
           member.github,
         ),
       ),
-    ],
-  );
+    ];
+    return direction ==
+            Axis.vertical
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: items,
+          )
+        : Row(
+            children: items,
+          );
+  }
 }
 
 class _SocialIcon
