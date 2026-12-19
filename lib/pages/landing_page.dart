@@ -1,11 +1,18 @@
-import 'dart:convert';
+import 'dart:ui'
+    show
+        ImageFilter;
+
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show
+        kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
+import 'package:firebase_auth/firebase_auth.dart'
+    hide
+        AuthProvider;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:drayve/data/data.dart';
 import 'package:shimmer/shimmer.dart';
@@ -16,6 +23,7 @@ import 'package:drayve/widgets/smooth_scroll.dart';
 import 'package:drayve/widgets/interactive.dart';
 import 'package:drayve/widgets/drayve_page_route.dart';
 import 'package:drayve/widgets/custom_navbar.dart';
+import 'package:drayve/widgets/user_avatar.dart';
 import 'package:drayve/models/statistik.dart';
 import 'package:drayve/pages/aboutme_page.dart';
 import 'package:drayve/pages/teams_page.dart';
@@ -61,7 +69,9 @@ class _LandingPageState
   /// Kerangka shimmer pada daftar pembalap hanya tampil saat halaman utama
   /// pertama kali dibuka (sekali per sesi app).
   static bool _hasShownSkeleton = false;
-  static const Duration _skeletonDuration = Duration(milliseconds: 900);
+  static const Duration _skeletonDuration = Duration(
+    milliseconds: 900,
+  );
   bool _isLoading = !_hasShownSkeleton;
 
   late final SmoothScrollController _scrollController;
@@ -72,7 +82,10 @@ class _LandingPageState
   bool _ratingAlreadySubmitted = false;
   bool _ratingDialogOpen = false;
   bool _ratingStatusLoaded = false;
-  late final Future<void> _ratingStatusFuture;
+  late final Future<
+    void
+  >
+  _ratingStatusFuture;
   Offset? _mobileTapDownPos;
   DateTime? _lastMobileTapRecorded;
 
@@ -104,21 +117,39 @@ class _LandingPageState
     _scrollController = SmoothScrollController();
     _ratingStatusFuture = _loadRatingStatus();
     if (_isLoading) {
-      Future.delayed(_skeletonDuration, () {
-        if (!mounted) return;
-        _hasShownSkeleton = true;
-        setState(() => _isLoading = false);
-      });
+      Future.delayed(
+        _skeletonDuration,
+        () {
+          if (!mounted) return;
+          _hasShownSkeleton = true;
+          setState(
+            () => _isLoading = false,
+          );
+        },
+      );
     }
     _syncDrivers();
   }
 
-  Future<void> _loadRatingStatus() async {
+  Future<
+    void
+  >
+  _loadRatingStatus() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _menuNavigationCount = prefs.getInt(_ratingCountKey) ?? 0;
-      _ratingAlreadySubmitted = prefs.getBool(_ratingDoneKey) ?? false;
-    } catch (_) {
+      _menuNavigationCount =
+          prefs.getInt(
+            _ratingCountKey,
+          ) ??
+          0;
+      _ratingAlreadySubmitted =
+          prefs.getBool(
+            _ratingDoneKey,
+          ) ??
+          false;
+    } catch (
+      _
+    ) {
       _menuNavigationCount = 0;
       _ratingAlreadySubmitted = false;
     } finally {
@@ -126,48 +157,97 @@ class _LandingPageState
     }
   }
 
-  void _onMobilePointerDown(PointerDownEvent e) {
-    if (kIsWeb || _ratingDialogOpen || _ratingAlreadySubmitted) return;
+  void _onMobilePointerDown(
+    PointerDownEvent e,
+  ) {
+    if (kIsWeb ||
+        _ratingDialogOpen ||
+        _ratingAlreadySubmitted)
+      return;
     _mobileTapDownPos = e.position;
   }
 
-  void _onMobilePointerUp(PointerUpEvent e) {
-    if (kIsWeb || _ratingDialogOpen || _ratingAlreadySubmitted) return;
+  void _onMobilePointerUp(
+    PointerUpEvent e,
+  ) {
+    if (kIsWeb ||
+        _ratingDialogOpen ||
+        _ratingAlreadySubmitted)
+      return;
     final down = _mobileTapDownPos;
     _mobileTapDownPos = null;
-    if (down == null || (e.position - down).distance >= 18) return;
+    if (down ==
+            null ||
+        (e.position -
+                    down)
+                .distance >=
+            18)
+      return;
     final now = DateTime.now();
-    if (_lastMobileTapRecorded != null &&
-        now.difference(_lastMobileTapRecorded!).inMilliseconds < 350) {
+    if (_lastMobileTapRecorded !=
+            null &&
+        now
+                .difference(
+                  _lastMobileTapRecorded!,
+                )
+                .inMilliseconds <
+            350) {
       return;
     }
     _lastMobileTapRecorded = now;
     _recordMenuNavigation();
   }
 
-  Future<void> _recordMenuNavigation() async {
+  Future<
+    void
+  >
+  _recordMenuNavigation() async {
     await _ratingStatusFuture;
-    if (!_ratingStatusLoaded || _ratingAlreadySubmitted || !mounted) return;
+    if (!_ratingStatusLoaded ||
+        _ratingAlreadySubmitted ||
+        !mounted)
+      return;
 
     _menuNavigationCount++;
     int deferredUntil = 0;
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (_ratingAlreadySubmitted || !mounted) return;
-      await prefs.setInt(_ratingCountKey, _menuNavigationCount);
-      deferredUntil = prefs.getInt(_ratingDeferredKey) ?? 0;
-    } catch (_) {}
+      if (_ratingAlreadySubmitted ||
+          !mounted)
+        return;
+      await prefs.setInt(
+        _ratingCountKey,
+        _menuNavigationCount,
+      );
+      deferredUntil =
+          prefs.getInt(
+            _ratingDeferredKey,
+          ) ??
+          0;
+    } catch (
+      _
+    ) {}
 
-    if (_menuNavigationCount < 10) return;
+    if (_menuNavigationCount <
+        10)
+      return;
 
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (now >= deferredUntil && mounted && !_ratingDialogOpen) {
+    if (now >=
+            deferredUntil &&
+        mounted &&
+        !_ratingDialogOpen) {
       await _showRatingDialog();
     }
   }
 
-  Future<void> _showRatingDialog() async {
-    if (_ratingDialogOpen || !mounted) return;
+  Future<
+    void
+  >
+  _showRatingDialog() async {
+    if (_ratingDialogOpen ||
+        !mounted)
+      return;
 
     _ratingDialogOpen = true;
 
@@ -177,297 +257,379 @@ class _LandingPageState
     String? errorMessage;
 
     try {
-      await showDialog<void>(
+      await showDialog<
+        void
+      >(
         context: context,
         barrierDismissible: false,
-        builder: (dialogContext) {
-          return StatefulBuilder(
-            builder: (context, setDialogState) {
-              return AlertDialog(
-                backgroundColor: const Color(0xFF15151E),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: Colors.white12),
-                ),
-                titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                title: Center(
-                  child: Text(
-                    'Enjoying DRAYVE?',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                content: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Give us your rating!',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.montserrat(
-                            color: Colors.white70,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w500,
+        builder:
+            (
+              dialogContext,
+            ) {
+              return StatefulBuilder(
+                builder:
+                    (
+                      context,
+                      setDialogState,
+                    ) {
+                      return AlertDialog(
+                        backgroundColor: const Color(
+                          0xFF15151E,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            20,
+                          ),
+                          side: const BorderSide(
+                            color: Colors.white12,
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(5, (index) {
-                            return IconButton(
-                              onPressed: isSubmitting
-                                  ? null
-                                  : () {
-                                      setDialogState(() {
-                                        selectedRating = index + 1;
-                                      });
-                                    },
-                              icon: Icon(
-                                index < selectedRating
-                                    ? Icons.star_rounded
-                                    : Icons.star_outline_rounded,
-                                color: const Color(0xFFFFC107),
-                                size: 36,
-                              ),
-                            );
-                          }),
+                        titlePadding: const EdgeInsets.fromLTRB(
+                          24,
+                          24,
+                          24,
+                          8,
                         ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: commentController,
-                          maxLines: 3,
-                          maxLength: 1000,
-                          style: GoogleFonts.montserrat(
-                            color: Colors.white,
-                            fontSize: 13.5,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Your feedback (optional)',
-                            hintStyle: GoogleFonts.montserrat(
-                              color: Colors.white38,
-                              fontSize: 13,
-                            ),
-                            counterStyle: GoogleFonts.montserrat(
-                              color: Colors.white38,
-                              fontSize: 11,
-                            ),
-                            filled: true,
-                            fillColor: Colors.white.withValues(alpha: 0.05),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Colors.white24,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFE8002D),
-                                width: 1.5,
-                              ),
-                            ),
-                          ),
+                        contentPadding: const EdgeInsets.fromLTRB(
+                          24,
+                          8,
+                          24,
+                          20,
                         ),
-                        if (errorMessage != null) ...[
-                          const SizedBox(height: 10),
-                          Text(
-                            errorMessage!,
+                        title: Center(
+                          child: Text(
+                            'Enjoying DRAYVE?',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.montserrat(
-                              color: Colors.redAccent,
-                              fontSize: 12.5,
+                            style: GoogleFonts.poppins(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
-                        ],
-                        const SizedBox(height: 16),
-                        AnimatedSize(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
-                          child: selectedRating > 0
-                              ? Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: SizedBox(
-                                    width: double.infinity,
-                                    child: ElevatedButton(
-                                      onPressed: isSubmitting
-                                          ? null
-                                          : () async {
-                                              setDialogState(() {
-                                                isSubmitting = true;
-                                                errorMessage = null;
-                                              });
-
-                                              try {
-                                                final auth =
-                                                    FirebaseAuth.instance;
-                                                User? user = auth.currentUser;
-                                                if (user == null) {
-                                                  await Navigator.push(
-                                                    dialogContext,
-                                                    DrayvePageRoute(
-                                                      builder: (_) =>
-                                                          const AuthPage(),
-                                                    ),
-                                                  );
-                                                  user = auth.currentUser;
-                                                  if (user == null) {
-                                                    if (dialogContext.mounted) {
-                                                      setDialogState(() {
-                                                        isSubmitting = false;
-                                                      });
-                                                    }
-                                                    return;
-                                                  }
-                                                }
-
-                                                await FirebaseFirestore
-                                                    .instance
-                                                    .collection('app_ratings')
-                                                    .add({
-                                                  'rating': selectedRating,
-                                                  'comment': commentController
-                                                      .text
-                                                      .trim(),
-                                                  'userId': user.uid,
-                                                  'createdAt': FieldValue
-                                                      .serverTimestamp(),
+                        ),
+                        content: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: 420,
+                          ),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Give us your rating!',
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.montserrat(
+                                    color: Colors.white70,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(
+                                  height: 16,
+                                ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: List.generate(
+                                    5,
+                                    (
+                                      index,
+                                    ) {
+                                      return IconButton(
+                                        onPressed: isSubmitting
+                                            ? null
+                                            : () {
+                                                setDialogState(() {
+                                                  selectedRating =
+                                                      index +
+                                                      1;
                                                 });
-
-                                                try {
-                                                  final prefs =
-                                                      await SharedPreferences
-                                                          .getInstance();
-                                                  await prefs.setBool(
-                                                    _ratingDoneKey,
-                                                    true,
-                                                  );
-                                                } catch (_) {}
-
-                                                _ratingAlreadySubmitted = true;
-
-                                                if (dialogContext.mounted) {
-                                                  Navigator.pop(dialogContext);
-                                                }
-                                                if (mounted) {
-                                                  ScaffoldMessenger.of(
-                                                    this.context,
-                                                  ).showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                        'Thank you for your feedback!',
-                                                        style: GoogleFonts
-                                                            .montserrat(),
-                                                      ),
-                                                      backgroundColor:
-                                                          const Color(
-                                                        0xFF218838,
-                                                      ),
-                                                    ),
-                                                  );
-                                                }
-                                              } catch (e) {
-                                                if (dialogContext.mounted) {
-                                                  setDialogState(() {
-                                                    isSubmitting = false;
-                                                    errorMessage =
-                                                        e is FirebaseException
-                                                            ? 'Firebase error (${e.code}): ${e.message ?? 'Please try again.'}'
-                                                            : 'Could not submit rating: $e';
-                                                  });
-                                                }
-                                              }
-                                            },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(
+                                              },
+                                        icon: Icon(
+                                          index <
+                                                  selectedRating
+                                              ? Icons.star_rounded
+                                              : Icons.star_outline_rounded,
+                                          color: const Color(
+                                            0xFFFFC107,
+                                          ),
+                                          size: 36,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(
+                                  height: 8,
+                                ),
+                                TextField(
+                                  controller: commentController,
+                                  maxLines: 3,
+                                  maxLength: 1000,
+                                  onTapOutside: (_) => FocusManager
+                                      .instance
+                                      .primaryFocus
+                                      ?.unfocus(),
+                                  style: GoogleFonts.montserrat(
+                                    color: Colors.white,
+                                    fontSize: 13.5,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: 'Your feedback (optional)',
+                                    hintStyle: GoogleFonts.montserrat(
+                                      color: Colors.white38,
+                                      fontSize: 13,
+                                    ),
+                                    counterStyle: GoogleFonts.montserrat(
+                                      color: Colors.white38,
+                                      fontSize: 11,
+                                    ),
+                                    filled: true,
+                                    fillColor: Colors.white.withValues(
+                                      alpha: 0.05,
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        12,
+                                      ),
+                                      borderSide: const BorderSide(
+                                        color: Colors.white24,
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        12,
+                                      ),
+                                      borderSide: const BorderSide(
+                                        color: Color(
                                           0xFFE8002D,
                                         ),
-                                        foregroundColor: Colors.white,
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 14,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            30,
-                                          ),
-                                        ),
+                                        width: 1.5,
                                       ),
-                                      child: isSubmitting
-                                          ? const SizedBox(
-                                              width: 18,
-                                              height: 18,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                color: Colors.white,
-                                              ),
-                                            )
-                                          : Text(
-                                              'SUBMIT',
-                                              style: GoogleFonts.montserrat(
-                                                fontWeight: FontWeight.bold,
-                                                letterSpacing: 1.2,
-                                              ),
-                                            ),
                                     ),
                                   ),
-                                )
-                              : const SizedBox.shrink(),
-                        ),
-                        Center(
-                          child: TextButton(
-                            onPressed: isSubmitting
-                                ? null
-                                : () async {
-                                    try {
-                                      final prefs = await SharedPreferences
-                                          .getInstance();
-                                      final deferredUntil = DateTime.now()
-                                          .add(const Duration(days: 7))
-                                          .millisecondsSinceEpoch;
-                                      await prefs.setInt(
-                                        _ratingDeferredKey,
-                                        deferredUntil,
-                                      );
-                                    } catch (_) {}
+                                ),
+                                if (errorMessage !=
+                                    null) ...[
+                                  const SizedBox(
+                                    height: 10,
+                                  ),
+                                  Text(
+                                    errorMessage!,
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.montserrat(
+                                      color: Colors.redAccent,
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(
+                                  height: 16,
+                                ),
+                                AnimatedSize(
+                                  duration: const Duration(
+                                    milliseconds: 220,
+                                  ),
+                                  curve: Curves.easeOutCubic,
+                                  child:
+                                      selectedRating >
+                                          0
+                                      ? Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 10,
+                                          ),
+                                          child: SizedBox(
+                                            width: double.infinity,
+                                            child: ElevatedButton(
+                                              onPressed: isSubmitting
+                                                  ? null
+                                                  : () async {
+                                                      setDialogState(() {
+                                                        isSubmitting = true;
+                                                        errorMessage = null;
+                                                      });
 
-                                    if (dialogContext.mounted) {
-                                      Navigator.pop(dialogContext);
-                                    }
-                                  },
-                            child: Text(
-                              'Maybe Later',
-                              style: GoogleFonts.montserrat(
-                                color: Colors.white60,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                              ),
+                                                      try {
+                                                        final auth = FirebaseAuth.instance;
+                                                        User? user = auth.currentUser;
+                                                        if (user ==
+                                                            null) {
+                                                          await Navigator.push(
+                                                            dialogContext,
+                                                            DrayvePageRoute(
+                                                              builder: (
+                                                                _,
+                                                              ) => const AuthPage(),
+                                                            ),
+                                                          );
+                                                          user = auth.currentUser;
+                                                          if (user ==
+                                                              null) {
+                                                            if (dialogContext.mounted) {
+                                                              setDialogState(() {
+                                                                isSubmitting = false;
+                                                              });
+                                                            }
+                                                            return;
+                                                          }
+                                                        }
+
+                                                        await FirebaseFirestore.instance
+                                                            .collection(
+                                                              'app_ratings',
+                                                            )
+                                                            .add({
+                                                              'rating': selectedRating,
+                                                              'comment': commentController.text.trim(),
+                                                              'userId': user.uid,
+                                                              'createdAt': FieldValue.serverTimestamp(),
+                                                            });
+
+                                                        try {
+                                                          final prefs = await SharedPreferences.getInstance();
+                                                          await prefs.setBool(
+                                                            _ratingDoneKey,
+                                                            true,
+                                                          );
+                                                        } catch (
+                                                          _
+                                                        ) {}
+
+                                                        _ratingAlreadySubmitted = true;
+
+                                                        if (dialogContext.mounted) {
+                                                          Navigator.pop(
+                                                            dialogContext,
+                                                          );
+                                                        }
+                                                        if (mounted) {
+                                                          ScaffoldMessenger.of(
+                                                            this.context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                'Thank you for your feedback!',
+                                                                style: GoogleFonts.montserrat(),
+                                                              ),
+                                                              backgroundColor: const Color(
+                                                                0xFF218838,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }
+                                                      } catch (
+                                                        e
+                                                      ) {
+                                                        if (dialogContext.mounted) {
+                                                          setDialogState(() {
+                                                            isSubmitting = false;
+                                                            errorMessage = e is FirebaseException
+                                                                ? 'Firebase error (${e.code}): ${e.message ?? 'Please try again.'}'
+                                                                : 'Could not submit rating: $e';
+                                                          });
+                                                        }
+                                                      }
+                                                    },
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: const Color(
+                                                  0xFFE8002D,
+                                                ),
+                                                foregroundColor: Colors.white,
+                                                padding: const EdgeInsets.symmetric(
+                                                  vertical: 14,
+                                                ),
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(
+                                                    30,
+                                                  ),
+                                                ),
+                                              ),
+                                              child: isSubmitting
+                                                  ? const SizedBox(
+                                                      width: 18,
+                                                      height: 18,
+                                                      child: CircularProgressIndicator(
+                                                        strokeWidth: 2,
+                                                        color: Colors.white,
+                                                      ),
+                                                    )
+                                                  : Text(
+                                                      'SUBMIT',
+                                                      style: GoogleFonts.montserrat(
+                                                        fontWeight: FontWeight.bold,
+                                                        letterSpacing: 1.2,
+                                                      ),
+                                                    ),
+                                            ),
+                                          ),
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+                                Center(
+                                  child: TextButton(
+                                    onPressed: isSubmitting
+                                        ? null
+                                        : () async {
+                                            try {
+                                              final prefs = await SharedPreferences.getInstance();
+                                              final deferredUntil = DateTime.now()
+                                                  .add(
+                                                    const Duration(
+                                                      days: 7,
+                                                    ),
+                                                  )
+                                                  .millisecondsSinceEpoch;
+                                              await prefs.setInt(
+                                                _ratingDeferredKey,
+                                                deferredUntil,
+                                              );
+                                            } catch (
+                                              _
+                                            ) {}
+
+                                            if (dialogContext.mounted) {
+                                              Navigator.pop(
+                                                dialogContext,
+                                              );
+                                            }
+                                          },
+                                    child: Text(
+                                      'Maybe Later',
+                                      style: GoogleFonts.montserrat(
+                                        color: Colors.white60,
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
+                      );
+                    },
               );
             },
-          );
-        },
       );
     } finally {
       _ratingDialogOpen = false;
       // Tunda dispose hingga animasi tutup dialog selesai agar TextField tidak crash.
-      Future.delayed(const Duration(milliseconds: 350), commentController.dispose);
+      Future.delayed(
+        const Duration(
+          milliseconds: 350,
+        ),
+        commentController.dispose,
+      );
     }
   }
 
-  Future<void> _syncDrivers() async {
-    await ApiService().syncDriversWithApis(listPembalap);
+  Future<
+    void
+  >
+  _syncDrivers() async {
+    await ApiService().syncDriversWithApis(
+      listPembalap,
+    );
     if (mounted) {
       setState(
         () {},
@@ -532,7 +694,10 @@ class _LandingPageState
     >
     drivers = listPembalap;
 
-    final favoriteProvider = context.watch<FavoriteProvider>();
+    final favoriteProvider = context
+        .watch<
+          FavoriteProvider
+        >();
 
     if (_activeMenu ==
         'Favorite') {
@@ -611,253 +776,285 @@ class _LandingPageState
     >
     displayedDrivers = _getFilteredDrivers();
 
+    // Android/iOS: navigasi bawah (bottom bar) menggantikan menu hamburger.
+    final bool useBottomNav =
+        isMobile &&
+        !kIsWeb;
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Colors.black,
+      bottomNavigationBar: useBottomNav
+          ? _buildBottomNav()
+          : null,
+      extendBody: useBottomNav,
       // endDrawer dihapus sepenuhnya
       body: Listener(
         behavior: HitTestBehavior.translucent,
-        onPointerDown: kIsWeb ? null : _onMobilePointerDown,
-        onPointerUp: kIsWeb ? null : _onMobilePointerUp,
+        onPointerDown: kIsWeb
+            ? null
+            : _onMobilePointerDown,
+        onPointerUp: kIsWeb
+            ? null
+            : _onMobilePointerUp,
         child: Stack(
-        children: [
-          const Positioned.fill(
-            child: AnimatedBackground(),
-          ),
-          SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildTopNavbar(
-                  isMobile,
-                  hPadding,
-                  vPadding,
-                ),
+          children: [
+            const Positioned.fill(
+              child: AnimatedBackground(),
+            ),
+            SafeArea(
+              bottom: !useBottomNav,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildTopNavbar(
+                    isMobile,
+                    hPadding,
+                    vPadding,
+                  ),
 
-                // AREA KONTEN & DROPDOWN
-                Expanded(
-                  child: Stack(
-                    children: [
-                      // 1. KONTEN HALAMAN
-                      AnimatedSwitcher(
-                        duration: const Duration(
-                          milliseconds: 320,
-                        ),
-                        switchInCurve: Curves.easeOutCubic,
-                        switchOutCurve: Curves.easeInCubic,
-                        child:
-                            _activeMenu ==
-                                'Teams'
-                            ? const TeamsPage(
-                                key: ValueKey(
-                                  'teams_view',
-                                ),
-                              )
-                            : _activeMenu ==
-                                  'Schedule'
-                            ? const SchedulePage(
-                                key: ValueKey(
-                                  'schedule_view',
-                                ),
-                              )
-                            : _activeMenu ==
-                                  'About'
-                            ? SingleChildScrollView(
-                                key: const ValueKey(
-                                  'about_view',
-                                ),
-                                controller: _scrollController,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: hPadding,
-                                  vertical: 12.0,
-                                ),
-                                child: const AboutMePage(),
-                              )
-                            : CustomScrollView(
-                                key: ValueKey(
-                                  'drivers_view_$_activeMenu',
-                                ),
-                                controller: _scrollController,
-                                slivers: [
-                                  SliverPadding(
-                                    padding: EdgeInsets.fromLTRB(
-                                      hPadding,
-                                      16.0,
-                                      hPadding,
-                                      8.0,
-                                    ),
-                                    sliver: SliverToBoxAdapter(
-                                      child: _buildHeroAndFilters(
-                                        isMobile,
-                                        displayedDrivers.length,
-                                      ),
-                                    ),
+                  // AREA KONTEN & DROPDOWN
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        // 1. KONTEN HALAMAN
+                        AnimatedSwitcher(
+                          duration: const Duration(
+                            milliseconds: 320,
+                          ),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child:
+                              _activeMenu ==
+                                  'Teams'
+                              ? const TeamsPage(
+                                  key: ValueKey(
+                                    'teams_view',
                                   ),
-                                  if (displayedDrivers.isEmpty)
-                                    SliverFillRemaining(
-                                      hasScrollBody: false,
-                                      child: _buildEmptyState(),
-                                    )
-                                  else
+                                )
+                              : _activeMenu ==
+                                    'Schedule'
+                              ? const SchedulePage(
+                                  key: ValueKey(
+                                    'schedule_view',
+                                  ),
+                                )
+                              : _activeMenu ==
+                                    'About'
+                              ? SingleChildScrollView(
+                                  key: const ValueKey(
+                                    'about_view',
+                                  ),
+                                  controller: _scrollController,
+                                  padding: EdgeInsets.fromLTRB(
+                                    hPadding,
+                                    12.0,
+                                    hPadding,
+                                    useBottomNav
+                                        ? 110.0
+                                        : 12.0,
+                                  ),
+                                  child: const AboutMePage(),
+                                )
+                              : CustomScrollView(
+                                  key: ValueKey(
+                                    'drivers_view_$_activeMenu',
+                                  ),
+                                  controller: _scrollController,
+                                  cacheExtent: kIsWeb ? null : 500,
+                                  slivers: [
                                     SliverPadding(
                                       padding: EdgeInsets.fromLTRB(
                                         hPadding,
-                                        8.0,
+                                        16.0,
                                         hPadding,
-                                        48.0,
+                                        8.0,
                                       ),
-                                      sliver: SliverGrid(
-                                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                          crossAxisCount: crossAxisCount,
-                                          crossAxisSpacing: isMobile
-                                              ? 16
-                                              : 24,
-                                          mainAxisSpacing: isMobile
-                                              ? 16
-                                              : 24,
-                                          childAspectRatio: cardAspectRatio,
-                                        ),
-                                        delegate: SliverChildBuilderDelegate(
-                                          (
-                                            context,
-                                            index,
-                                          ) {
-                                            if (_isLoading) {
-                                              return Shimmer.fromColors(
-                                                baseColor: Colors.white10,
-                                                highlightColor: Colors.white24,
-                                                child: Container(
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white,
-                                                    borderRadius: BorderRadius.circular(20),
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                            final currentDriver = displayedDrivers[index];
-                                            return RevealOnce(
-                                              key: ValueKey(
-                                                currentDriver.id,
-                                              ),
-                                              id: 'card_${currentDriver.id}',
-                                              delay: Duration(
-                                                milliseconds:
-                                                    (index %
-                                                        6) *
-                                                    55,
-                                              ),
-                                              child: DriverCard(
-                                                driver: currentDriver,
-                                              ),
-                                            );
-                                          },
-                                          childCount: displayedDrivers.length,
+                                      sliver: SliverToBoxAdapter(
+                                        child: _buildHeroAndFilters(
+                                          isMobile,
+                                          displayedDrivers.length,
                                         ),
                                       ),
                                     ),
-                                ],
-                              ),
-                      ),
-
-                      // 2. OVERLAY GELAP (KLIK UNTUK TUTUP MENU)
-                      if (isMobile)
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            ignoring: !_isMobileMenuOpen,
-                            child: GestureDetector(
-                              onTap: () => setState(
-                                () => _isMobileMenuOpen = false,
-                              ),
-                              child: AnimatedOpacity(
-                                duration: const Duration(
-                                  milliseconds: 300,
+                                    if (displayedDrivers.isEmpty)
+                                      SliverFillRemaining(
+                                        hasScrollBody: false,
+                                        child: _buildEmptyState(),
+                                      )
+                                    else
+                                      SliverPadding(
+                                        padding: EdgeInsets.fromLTRB(
+                                          hPadding,
+                                          8.0,
+                                          hPadding,
+                                          useBottomNav
+                                              ? 110.0
+                                              : 48.0,
+                                        ),
+                                        sliver: SliverGrid(
+                                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount: crossAxisCount,
+                                            crossAxisSpacing: isMobile
+                                                ? 16
+                                                : 24,
+                                            mainAxisSpacing: isMobile
+                                                ? 16
+                                                : 24,
+                                            childAspectRatio: cardAspectRatio,
+                                          ),
+                                          delegate: SliverChildBuilderDelegate(
+                                            addAutomaticKeepAlives: false,
+                                            (
+                                              context,
+                                              index,
+                                            ) {
+                                              if (_isLoading) {
+                                                return Shimmer.fromColors(
+                                                  baseColor: Colors.white10,
+                                                  highlightColor: Colors.white24,
+                                                  child: Container(
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white,
+                                                      borderRadius: BorderRadius.circular(
+                                                        20,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                              final currentDriver = displayedDrivers[index];
+                                              return RevealOnce(
+                                                key: ValueKey(
+                                                  currentDriver.id,
+                                                ),
+                                                id: 'card_${currentDriver.id}',
+                                                delay: Duration(
+                                                  milliseconds:
+                                                      (index %
+                                                          6) *
+                                                      55,
+                                                ),
+                                                child: DriverCard(
+                                                  driver: currentDriver,
+                                                ),
+                                              );
+                                            },
+                                            childCount: displayedDrivers.length,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                                opacity: _isMobileMenuOpen
-                                    ? 1.0
-                                    : 0.0,
-                                child: Container(
-                                  color: Colors.black.withOpacity(
-                                    0.6,
+                        ),
+
+                        // 2. OVERLAY GELAP (KLIK UNTUK TUTUP MENU)
+                        if (isMobile &&
+                            !useBottomNav)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              ignoring: !_isMobileMenuOpen,
+                              child: GestureDetector(
+                                onTap: () => setState(
+                                  () => _isMobileMenuOpen = false,
+                                ),
+                                child: AnimatedOpacity(
+                                  duration: const Duration(
+                                    milliseconds: 300,
+                                  ),
+                                  opacity: _isMobileMenuOpen
+                                      ? 1.0
+                                      : 0.0,
+                                  child: Container(
+                                    color: Colors.black.withOpacity(
+                                      0.6,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
 
-                      // 3. ANIMATED DROPDOWN MENU
-                      if (isMobile)
-                        Align(
-                          alignment: Alignment.topCenter,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: hPadding,
-                            ),
-                            child: ClipRRect(
-                            borderRadius: BorderRadius.circular(24),
-                            child: AdaptiveGlass(
-                            padding: EdgeInsets.zero,
-                            child: AnimatedContainer(
-                              duration: const Duration(
-                                milliseconds: 350,
+                        // 3. ANIMATED DROPDOWN MENU
+                        if (isMobile &&
+                            !useBottomNav)
+                          Align(
+                            alignment: Alignment.topCenter,
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: hPadding,
                               ),
-                              curve: Curves.easeOutCubic,
-                              height: _isMobileMenuOpen
-                                  ? 330.0
-                                  : 0.0,
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: Colors.white.withOpacity(0.22),
-                                  width: 1,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  24,
                                 ),
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                              child: SingleChildScrollView(
-                                physics: const NeverScrollableScrollPhysics(),
-                                child: Column(
-                                  children: [
-                                    _buildDropdownItem(
-                                      'Drivers',
-                                      '',
-                                      Icons.sports_motorsports_outlined,
+                                child: AdaptiveGlass(
+                                  padding: EdgeInsets.zero,
+                                  child: AnimatedContainer(
+                                    duration: const Duration(
+                                      milliseconds: 350,
                                     ),
-                                    _buildDropdownItem(
-                                      'Favorite',
-                                      'Favorite',
-                                      Icons.star_border,
+                                    curve: Curves.easeOutCubic,
+                                    height: _isMobileMenuOpen
+                                        ? 330.0
+                                        : 0.0,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: Colors.white.withOpacity(
+                                          0.22,
+                                        ),
+                                        width: 1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        24,
+                                      ),
                                     ),
-                                    _buildDropdownItem(
-                                      'Teams',
-                                      'Teams',
-                                      Icons.groups_outlined,
+                                    child: SingleChildScrollView(
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      child: Column(
+                                        children: [
+                                          _buildDropdownItem(
+                                            'Drivers',
+                                            '',
+                                            Icons.sports_motorsports_outlined,
+                                          ),
+                                          _buildDropdownItem(
+                                            'Favorite',
+                                            'Favorite',
+                                            Icons.star_border,
+                                          ),
+                                          _buildDropdownItem(
+                                            'Teams',
+                                            'Teams',
+                                            Icons.groups_outlined,
+                                          ),
+                                          _buildDropdownItem(
+                                            'Schedule',
+                                            'Schedule',
+                                            Icons.calendar_month_outlined,
+                                          ),
+                                          _buildDropdownItem(
+                                            'About',
+                                            'About',
+                                            Icons.info_outline,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    _buildDropdownItem(
-                                      'Schedule',
-                                      'Schedule',
-                                      Icons.calendar_month_outlined,
-                                    ),
-                                    _buildDropdownItem(
-                                      'About',
-                                      'About',
-                                      Icons.info_outline,
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
-                            ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -870,15 +1067,21 @@ class _LandingPageState
     return GlassNavbar(
       margin: EdgeInsets.fromLTRB(
         hPadding,
-        isMobile ? 8 : 12,
+        isMobile
+            ? 8
+            : 12,
         hPadding,
         8,
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 18 : 28,
+        horizontal: isMobile
+            ? 18
+            : 28,
         vertical: vPadding,
       ),
-      borderRadius: isMobile ? 24 : 32,
+      borderRadius: isMobile
+          ? 24
+          : 32,
       child: isMobile
           ? Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -896,7 +1099,9 @@ class _LandingPageState
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(
+                  width: 8,
+                ),
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -904,77 +1109,79 @@ class _LandingPageState
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // TOMBOL HAMBURGER DENGAN ANIMASI ROTASI
-                        IconButton(
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 36,
-                            minHeight: 36,
-                          ),
-                          icon: AnimatedSwitcher(
-                        duration: const Duration(
-                          milliseconds: 300,
-                        ),
-                        transitionBuilder:
-                            (
-                              child,
-                              anim,
-                            ) => RotationTransition(
-                              turns:
-                                  child.key ==
-                                      const ValueKey(
-                                        'close',
-                                      )
-                                  ? Tween<
-                                          double
-                                        >(
-                                          begin: 0.5,
-                                          end: 1,
-                                        )
-                                        .animate(
-                                          anim,
-                                        )
-                                  : Tween<
-                                          double
-                                        >(
-                                          begin: 0.5,
-                                          end: 1,
-                                        )
-                                        .animate(
-                                          anim,
-                                        ),
-                              child: FadeTransition(
-                                opacity: anim,
-                                child: child,
+                        // TOMBOL HAMBURGER DENGAN ANIMASI ROTASI (hanya Web)
+                        if (kIsWeb) ...[
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 36,
+                            ),
+                            icon: AnimatedSwitcher(
+                              duration: const Duration(
+                                milliseconds: 300,
+                              ),
+                              transitionBuilder:
+                                  (
+                                    child,
+                                    anim,
+                                  ) => RotationTransition(
+                                    turns:
+                                        child.key ==
+                                            const ValueKey(
+                                              'close',
+                                            )
+                                        ? Tween<
+                                                double
+                                              >(
+                                                begin: 0.5,
+                                                end: 1,
+                                              )
+                                              .animate(
+                                                anim,
+                                              )
+                                        : Tween<
+                                                double
+                                              >(
+                                                begin: 0.5,
+                                                end: 1,
+                                              )
+                                              .animate(
+                                                anim,
+                                              ),
+                                    child: FadeTransition(
+                                      opacity: anim,
+                                      child: child,
+                                    ),
+                                  ),
+                              child: Icon(
+                                _isMobileMenuOpen
+                                    ? Icons.close
+                                    : Icons.menu,
+                                key: ValueKey(
+                                  _isMobileMenuOpen
+                                      ? 'close'
+                                      : 'menu',
+                                ),
+                                color: Colors.white,
+                                size: 28,
                               ),
                             ),
-                        child: Icon(
-                          _isMobileMenuOpen
-                              ? Icons.close
-                              : Icons.menu,
-                          key: ValueKey(
-                            _isMobileMenuOpen
-                                ? 'close'
-                                : 'menu',
+                            onPressed: () {
+                              setState(() {
+                                _isMobileMenuOpen = !_isMobileMenuOpen;
+                              });
+                            },
                           ),
-                          color: Colors.white,
-                          size: 28,
+                          const SizedBox(
+                            width: 6,
+                          ),
+                        ],
+                        _buildHeaderAction(
+                          isMobile,
                         ),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _isMobileMenuOpen = !_isMobileMenuOpen;
-                        });
-                      },
+                      ],
                     ),
-                    const SizedBox(
-                      width: 6,
-                    ),
-                    _buildHeaderAction(
-                      isMobile,
-                    ),
-                  ],
-                ),
                   ),
                 ),
               ],
@@ -1018,7 +1225,9 @@ class _LandingPageState
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(
+                  width: 12,
+                ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1056,7 +1265,9 @@ class _LandingPageState
                     ),
                   ],
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(
+                  width: 12,
+                ),
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerRight,
@@ -1071,6 +1282,180 @@ class _LandingPageState
                 ),
               ],
             ),
+    );
+  }
+
+  // BOTTOM NAVIGATION (Android/iOS)
+  Future<
+    void
+  >
+  _onBottomNavTap(
+    String menuKey,
+  ) async {
+    if (menuKey ==
+            'Favorite' &&
+        !context
+            .read<
+              AuthProvider
+            >()
+            .isLoggedIn) {
+      await _requireLogin();
+      return;
+    }
+    if (_activeMenu !=
+        menuKey) {
+      setState(
+        () => _activeMenu = menuKey,
+      );
+    }
+  }
+
+  Widget _buildBottomNav() {
+    const items =
+        <
+          (
+            String,
+            String,
+            IconData,
+            IconData,
+          )
+        >[
+          (
+            'Drivers',
+            '',
+            Icons.sports_motorsports_outlined,
+            Icons.sports_motorsports,
+          ),
+          (
+            'Teams',
+            'Teams',
+            Icons.groups_outlined,
+            Icons.groups,
+          ),
+          (
+            'Schedule',
+            'Schedule',
+            Icons.calendar_month_outlined,
+            Icons.calendar_month,
+          ),
+          (
+            'Favorite',
+            'Favorite',
+            Icons.star_border_rounded,
+            Icons.star_rounded,
+          ),
+          (
+            'About',
+            'About',
+            Icons.info_outline_rounded,
+            Icons.info_rounded,
+          ),
+        ];
+
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(
+          14,
+          0,
+          14,
+          12,
+        ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(
+            28,
+          ),
+          border: Border.all(
+            color: Colors.white.withValues(
+              alpha: 0.2,
+            ),
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(
+            28,
+          ),
+          child: RepaintBoundary(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: 14,
+                sigmaY: 14,
+              ),
+              child: Container(
+                height: 74,
+                color: Colors.black.withValues(
+                  alpha: 0.22,
+                ),
+                child: Row(
+                  children: [
+                    for (final item in items)
+                      Expanded(
+                        child: _buildBottomNavItem(
+                          item.$1,
+                          item.$2,
+                          item.$3,
+                          item.$4,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomNavItem(
+    String label,
+    String menuKey,
+    IconData icon,
+    IconData selectedIcon,
+  ) {
+    final bool isSelected =
+        _activeMenu ==
+        menuKey;
+    final color = isSelected
+        ? const Color(
+            0xFFE8002D,
+          )
+        : Colors.white70;
+    return InkWell(
+      onTap: () => _onBottomNavTap(
+        menuKey,
+      ),
+      borderRadius: BorderRadius.circular(
+        28,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            isSelected
+                ? selectedIcon
+                : icon,
+            color: color,
+            size: 27,
+          ),
+          const SizedBox(
+            height: 4,
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: GoogleFonts.montserrat(
+                color: color,
+                fontSize: 11.5,
+                fontWeight: isSelected
+                    ? FontWeight.bold
+                    : FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1092,7 +1477,11 @@ class _LandingPageState
           });
           if (menuKey ==
                   'Favorite' &&
-              !context.read<AuthProvider>().isLoggedIn) {
+              !context
+                  .read<
+                    AuthProvider
+                  >()
+                  .isLoggedIn) {
             _requireLogin();
             return;
           }
@@ -1101,7 +1490,8 @@ class _LandingPageState
               milliseconds: 150,
             ),
             () {
-              if (_activeMenu != menuKey) {
+              if (_activeMenu !=
+                  menuKey) {
                 setState(() {
                   _activeMenu = menuKey;
                 });
@@ -1174,6 +1564,8 @@ class _LandingPageState
       height: 38,
       child: TextField(
         controller: _searchController,
+        onTapOutside: (_) =>
+            FocusManager.instance.primaryFocus?.unfocus(),
         onChanged:
             (
               value,
@@ -1535,11 +1927,16 @@ class _LandingPageState
         onTap: () {
           if (menuKey ==
                   'Favorite' &&
-              !context.read<AuthProvider>().isLoggedIn) {
+              !context
+                  .read<
+                    AuthProvider
+                  >()
+                  .isLoggedIn) {
             _requireLogin();
             return;
           }
-          if (_activeMenu != menuKey) {
+          if (_activeMenu !=
+              menuKey) {
             setState(() {
               _activeMenu = menuKey;
             });
@@ -1607,26 +2004,47 @@ class _LandingPageState
           onTap: _showRatingDialog,
           child: Container(
             decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFFE10600), width: 1.8),
-              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: const Color(
+                  0xFFE10600,
+                ),
+                width: 1.8,
+              ),
+              borderRadius: BorderRadius.circular(
+                6,
+              ),
             ),
             padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? 12 : 20,
-              vertical: isMobile ? 6 : 10,
+              horizontal: isMobile
+                  ? 12
+                  : 20,
+              vertical: isMobile
+                  ? 6
+                  : 10,
             ),
             child: Text(
               'RATING',
               style: GoogleFonts.montserrat(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
-                fontSize: isMobile ? 11 : 14,
-                letterSpacing: isMobile ? 0.8 : 1.3,
+                fontSize: isMobile
+                    ? 11
+                    : 14,
+                letterSpacing: isMobile
+                    ? 0.8
+                    : 1.3,
               ),
             ),
           ),
         ),
-        SizedBox(width: isMobile ? 8 : 14),
-        _buildAccountAction(isMobile),
+        SizedBox(
+          width: isMobile
+              ? 8
+              : 14,
+        ),
+        _buildAccountAction(
+          isMobile,
+        ),
       ],
     );
   }
@@ -1634,122 +2052,51 @@ class _LandingPageState
   Widget _buildAccountAction(
     bool isMobile,
   ) {
-    final authProvider = context.watch<AuthProvider>();
+    final authProvider = context
+        .watch<
+          AuthProvider
+        >();
     if (authProvider.isLoggedIn) {
-      final user = authProvider.user;
-      return StreamBuilder<
-        DocumentSnapshot
-      >(
-        stream: FirebaseFirestore.instance
-            .collection(
-              'users',
-            )
-            .doc(
-              user?.uid,
-            )
-            .snapshots(),
-        builder:
-            (
-              context,
-              snapshot,
-            ) {
-              String? photoBase64;
-              final bool isLoadingPhoto =
-                  snapshot.connectionState ==
-                      ConnectionState.waiting &&
-                  !snapshot.hasData;
-              if (snapshot.hasData &&
-                  snapshot.data!.exists) {
-                final data =
-                    snapshot.data!.data()
-                        as Map<
-                          String,
-                          dynamic
-                        >?;
-                photoBase64 = data?['photoBase64'];
-              }
-
-              return HoverScale(
-                onTap: () async {
-                  await Navigator.push(
-                    context,
-                    DrayvePageRoute(
-                      builder: (
-                        context,
-                      ) => const ProfilePage(),
-                    ),
-                  );
-                  setState(
-                    () {},
-                  );
-                },
-                child: Container(
-                  width: isMobile
-                      ? 40
-                      : 48,
-                  height: isMobile
-                      ? 40
-                      : 48,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(
-                        0xFFE8002D,
-                      ),
-                      width: 2,
-                    ),
+      final double avatarSize = isMobile ? 40 : 48;
+      return HoverScale(
+        onTap: () async {
+          await Navigator.push(
+            context,
+            DrayvePageRoute(
+              builder: (context) => const ProfilePage(),
+            ),
+          );
+          if (mounted) setState(() {});
+        },
+        child: Container(
+          width: avatarSize,
+          height: avatarSize,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: const Color(0xFFE8002D),
+              width: 2,
+            ),
+          ),
+          child: authProvider.isProfileLoading &&
+                  authProvider.photoBytes == null &&
+                  (authProvider.photoUrl == null ||
+                      authProvider.photoUrl!.isEmpty)
+              ? ClipOval(
+                  child: Shimmer.fromColors(
+                    baseColor: Colors.white10,
+                    highlightColor: Colors.white24,
+                    child: Container(color: Colors.white),
                   ),
-                  child: ClipOval(
-                    child:
-                        isLoadingPhoto
-                        ? Shimmer.fromColors(
-                            baseColor: Colors.white10,
-                            highlightColor: Colors.white24,
-                            child: Container(
-                              color: Colors.white,
-                            ),
-                          )
-                        : photoBase64 !=
-                                null &&
-                            photoBase64.isNotEmpty
-                        ? Image.memory(
-                            base64Decode(
-                              photoBase64,
-                            ),
-                            fit: BoxFit.cover,
-                            errorBuilder:
-                                (
-                                  context,
-                                  error,
-                                  stackTrace,
-                                ) => Image.asset(
-                                  'assets/images/default_profile.webp',
-                                  fit: BoxFit.cover,
-                                ),
-                          )
-                        : Image.asset(
-                            'assets/images/default_profile.webp',
-                            fit: BoxFit.cover,
-                            errorBuilder:
-                                (
-                                  context,
-                                  error,
-                                  stackTrace,
-                                ) => Container(
-                                  color: Colors.white12,
-                                  child: Icon(
-                                    Icons.person,
-                                    color: Colors.white,
-                                    size: isMobile
-                                        ? 24
-                                        : 30,
-                                  ),
-                                ),
-                          ),
-                  ),
+                )
+              : UserAvatar(
+                  photoBytes: authProvider.photoBytes,
+                  photoUrl: authProvider.photoUrl,
+                  size: avatarSize,
+                  backgroundColor: Colors.white12,
+                  iconSize: isMobile ? 24 : 30,
                 ),
-              );
-            },
+        ),
       );
     } else {
       return HoverScale(

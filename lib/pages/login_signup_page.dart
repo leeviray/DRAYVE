@@ -325,26 +325,38 @@ class _AuthPageState
       final user = credential.user;
       if (user !=
           null) {
-        final userDoc = FirebaseFirestore.instance
-            .collection(
-              'users',
-            )
-            .doc(
-              user.uid,
+        try {
+          final userDoc = FirebaseFirestore.instance
+              .collection(
+                'users',
+              )
+              .doc(
+                user.uid,
+              );
+          final docSnapshot = await userDoc.get();
+          if (!docSnapshot.exists) {
+            await userDoc.set({
+              'uid': user.uid,
+              'name':
+                  user.displayName ??
+                  'F1 Enthusiast',
+              'email':
+                  user.email ??
+                  '',
+              if (user.photoURL != null && user.photoURL!.isNotEmpty)
+                'photoURL': user.photoURL,
+              'createdAt': FieldValue.serverTimestamp(),
+            });
+          } else if (user.photoURL != null && user.photoURL!.isNotEmpty) {
+            await userDoc.set(
+              {
+                'uid': user.uid,
+                'photoURL': user.photoURL,
+              },
+              SetOptions(merge: true),
             );
-        final docSnapshot = await userDoc.get();
-        if (!docSnapshot.exists) {
-          await userDoc.set({
-            'uid': user.uid,
-            'name':
-                user.displayName ??
-                'F1 Enthusiast',
-            'email':
-                user.email ??
-                '',
-            'createdAt': FieldValue.serverTimestamp(),
-          });
-        }
+          }
+        } catch (_) {}
         if (!mounted) return;
         ScaffoldMessenger.of(
           context,
@@ -1303,6 +1315,7 @@ class _AuthPageState
     return TextFormField(
       controller: controller,
       obscureText: isObscure,
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       style: GoogleFonts.montserrat(
         color: Colors.white,
         fontSize: 15,

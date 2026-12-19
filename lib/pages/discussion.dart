@@ -1,13 +1,17 @@
 import 'dart:async' show unawaited;
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
+import 'package:provider/provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:drayve/providers/auth_provider.dart';
+import 'package:drayve/widgets/user_avatar.dart';
 
 class DiscussionTab
     extends
@@ -31,6 +35,81 @@ class _DiscussionTabState
         > {
   final TextEditingController _messageController = TextEditingController();
   bool _isSending = false;
+  late Stream<QuerySnapshot<Map<String, dynamic>>> _messagesStream;
+
+  // Cache hasil decode base64 dan profil user lain agar tidak kedip saat rebuild/mengetik.
+  final Map<String, Uint8List> _decodedCache = {};
+  final Map<String, ({String? name, Uint8List? bytes, String? url})> _userProfileCache = {};
+  final Set<String> _fetchingUids = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _messagesStream = _createMessagesStream(widget.driverName);
+  }
+
+  @override
+  void didUpdateWidget(covariant DiscussionTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.driverName != widget.driverName) {
+      _messagesStream = _createMessagesStream(widget.driverName);
+    }
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> _createMessagesStream(
+    String driverName,
+  ) {
+    return FirebaseFirestore.instance
+        .collection('driver_discussions')
+        .doc(driverName)
+        .collection('messages')
+        .orderBy('timestamp', descending: true)
+        .snapshots();
+  }
+
+  Uint8List? _decodeCached(String? base64Str) {
+    if (base64Str == null || base64Str.isEmpty) return null;
+    final cached = _decodedCache[base64Str];
+    if (cached != null) return cached;
+    try {
+      final bytes = base64Decode(base64Str);
+      _decodedCache[base64Str] = bytes;
+      return bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _ensureUserAvatarLoaded(String uid) {
+    if (uid.isEmpty ||
+        _userProfileCache.containsKey(uid) ||
+        _fetchingUids.contains(uid)) {
+      return;
+    }
+    _fetchingUids.add(uid);
+    FirebaseFirestore.instance.collection('users').doc(uid).get().then(
+      (doc) {
+        if (!mounted) return;
+        if (doc.exists) {
+          final data = doc.data();
+          final name = data?['name'] as String?;
+          final b64 = data?['photoBase64'] as String?;
+          final url = data?['photoURL'] as String?;
+          setState(() {
+            _userProfileCache[uid] = (
+              name: name,
+              bytes: _decodeCached(b64),
+              url: url,
+            );
+          });
+        } else {
+          _userProfileCache[uid] = (name: null, bytes: null, url: null);
+        }
+      },
+    ).catchError((_) {
+      _userProfileCache[uid] = (name: null, bytes: null, url: null);
+    });
+  }
 
   Future<void> _notifyComment({
     required String driverName,
@@ -82,9 +161,10 @@ class _DiscussionTabState
       () => _isSending = true,
     );
 
-    final userName =
-        currentUser.displayName ??
-        'F1 Fan';
+    final authProvider = context.read<AuthProvider>();
+    final userName = authProvider.displayName;
+    final senderPhotoUrl = authProvider.photoUrl ?? '';
+    final senderPhotoBase64 = authProvider.photoBase64 ?? '';
 
     try {
       await FirebaseFirestore.instance
@@ -100,9 +180,8 @@ class _DiscussionTabState
           .add({
             'uid': currentUser.uid,
             'userName': userName,
-            'photoURL':
-                currentUser.photoURL ??
-                '', // Menyimpan foto profil pengguna
+            'photoURL': senderPhotoUrl,
+            if (senderPhotoBase64.isNotEmpty) 'photoBase64': senderPhotoBase64,
             'text': text,
             'timestamp': FieldValue.serverTimestamp(),
           });
@@ -205,30 +284,9 @@ class _DiscussionTabState
             child: Column(
               children: [
                 Expanded(
-                  child:
-                      StreamBuilder<
-                        QuerySnapshot
-                      >(
-                        stream: FirebaseFirestore.instance
-                            .collection(
-                              'driver_discussions',
-                            )
-                            .doc(
-                              widget.driverName,
-                            )
-                            .collection(
-                              'messages',
-                            )
-                            .orderBy(
-                              'timestamp',
-                              descending: true,
-                            )
-                            .snapshots(),
-                        builder:
-                            (
-                              context,
-                              snapshot,
-                            ) {
+                  child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                    stream: _messagesStream,
+                    builder: (context, snapshot) {
                               if (snapshot.hasError) {
                                 return Center(
                                   child: Text(
@@ -240,7 +298,8 @@ class _DiscussionTabState
                                 );
                               }
                               if (snapshot.connectionState ==
-                                  ConnectionState.waiting) {
+                                      ConnectionState.waiting &&
+                                  !snapshot.hasData) {
                                 return const Center(
                                   child: CircularProgressIndicator(
                                     color: Color(
@@ -266,6 +325,8 @@ class _DiscussionTabState
                                 );
                               }
 
+                              final authProvider = context.watch<AuthProvider>();
+
                               return ListView.builder(
                                 reverse: true,
                                 padding: const EdgeInsets.all(
@@ -277,23 +338,36 @@ class _DiscussionTabState
                                       context,
                                       index,
                                     ) {
-                                      final data =
-                                          docs[index].data()
-                                              as Map<
-                                                String,
-                                                dynamic
-                                              >;
+                                      final data = docs[index].data();
+                                      final msgUid = (data['uid'] as String?) ?? '';
                                       final isMe =
                                           currentUser !=
                                               null &&
-                                          data['uid'] ==
+                                          msgUid ==
                                               currentUser.uid;
-                                      final photoUrl =
-                                          data.containsKey(
-                                            'photoURL',
-                                          )
-                                          ? data['photoURL'] as String?
-                                          : null;
+
+                                      String resolvedName;
+                                      Uint8List? avatarBytes;
+                                      String? avatarUrl;
+                                      if (isMe) {
+                                        // Selalu sinkron dengan nama & foto terbaru user saat ini.
+                                        resolvedName = authProvider.displayName;
+                                        avatarBytes = authProvider.photoBytes;
+                                        avatarUrl = authProvider.photoUrl;
+                                      } else {
+                                        _ensureUserAvatarLoaded(msgUid);
+                                        final liveProfile = _userProfileCache[msgUid];
+                                        resolvedName = (liveProfile?.name != null &&
+                                                liveProfile!.name!.isNotEmpty)
+                                            ? liveProfile.name!
+                                            : ((data['userName'] as String?) ?? 'Anonymous');
+                                        avatarBytes = liveProfile?.bytes ??
+                                            _decodeCached(data['photoBase64'] as String?);
+                                        avatarUrl = (liveProfile?.url != null &&
+                                                liveProfile!.url!.isNotEmpty)
+                                            ? liveProfile.url
+                                            : data['photoURL'] as String?;
+                                      }
 
                                       final timestamp = data['timestamp'] as Timestamp?;
                                       String timeAgoText = '';
@@ -303,13 +377,12 @@ class _DiscussionTabState
                                       }
 
                                       return _buildChatBubble(
-                                        userName:
-                                            data['userName'] ??
-                                            'Anonymous',
+                                        userName: resolvedName,
                                         text:
                                             data['text'] ??
                                             '',
-                                        photoUrl: photoUrl,
+                                        photoBytes: avatarBytes,
+                                        photoUrl: avatarUrl,
                                         isMe: isMe,
                                         timeAgo: timeAgoText,
                                       );
@@ -335,6 +408,8 @@ class _DiscussionTabState
                       Expanded(
                         child: TextField(
                           controller: _messageController,
+                          onTapOutside: (_) =>
+                              FocusManager.instance.primaryFocus?.unfocus(),
                           style: GoogleFonts.montserrat(
                             color: Colors.white,
                           ),
@@ -424,28 +499,19 @@ class _DiscussionTabState
   Widget _buildChatBubble({
     required String userName,
     required String text,
+    Uint8List? photoBytes,
     String? photoUrl,
     required bool isMe,
     required String timeAgo,
   }) {
-    Widget avatar = CircleAvatar(
+    final Widget avatar = UserAvatar(
+      photoBytes: photoBytes,
+      photoUrl: photoUrl,
+      size: 40,
+      fallbackText: userName,
       backgroundColor: isMe
           ? const Color(0xFFE10600).withValues(alpha: 0.5)
           : Colors.white12,
-      backgroundImage: (photoUrl != null && photoUrl.isNotEmpty)
-          ? (kIsWeb
-              ? NetworkImage(photoUrl) as ImageProvider
-              : CachedNetworkImageProvider(photoUrl, maxWidth: kIsWeb ? null : 160))
-          : null,
-      child: (photoUrl == null || photoUrl.isEmpty)
-          ? Text(
-              userName.isNotEmpty ? userName[0].toUpperCase() : '?',
-              style: GoogleFonts.montserrat(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            )
-          : null,
     );
 
     return Padding(

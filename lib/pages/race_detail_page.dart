@@ -9,23 +9,47 @@ import 'package:drayve/widgets/animated_background.dart';
 import 'package:drayve/widgets/driver_avatar.dart';
 
 /// Halaman detail satu balapan: tab Results, Circuits, dan About.
-class RaceDetailPage extends StatefulWidget {
+class RaceDetailPage
+    extends
+        StatefulWidget {
   const RaceDetailPage({super.key, required this.race});
 
   final ScheduleRace race;
 
   @override
-  State<RaceDetailPage> createState() => _RaceDetailPageState();
+  State<
+    RaceDetailPage
+  >
+  createState() => _RaceDetailPageState();
 }
 
-class _RaceDetailPageState extends State<RaceDetailPage> {
-  static const List<String> _tabs = ['Results', 'Circuits', 'About'];
+class _RaceDetailPageState
+    extends
+        State<
+          RaceDetailPage
+        > {
+  static const List<
+    String
+  >
+  _tabs = [
+    'Results',
+    'Circuits',
+    'About',
+  ];
   int _tabIndex = 0;
 
   @override
-  Widget build(BuildContext context) {
-    final bool isMobile = MediaQuery.of(context).size.width < 700;
-    final double hPadding = isMobile ? 16.0 : 48.0;
+  Widget build(
+    BuildContext context,
+  ) {
+    final bool isMobile =
+        MediaQuery.of(
+          context,
+        ).size.width <
+        700;
+    final double hPadding = isMobile
+        ? 16.0
+        : 48.0;
     final ScheduleRace race = widget.race;
     final RaceCircuitInfo? info = kRaceCircuitInfo[race.round];
 
@@ -33,27 +57,57 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
       backgroundColor: AppColors.backgroundDark,
       body: Stack(
         children: [
-          const Positioned.fill(child: AnimatedBackground()),
+          const Positioned.fill(
+            child: AnimatedBackground(),
+          ),
           SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1280),
+                constraints: const BoxConstraints(
+                  maxWidth: 1280,
+                ),
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(hPadding, 16, hPadding, 48),
+                  padding: EdgeInsets.fromLTRB(
+                    hPadding,
+                    16,
+                    hPadding,
+                    48,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildBackButton(context),
-                      const SizedBox(height: 20),
-                      _buildHero(race, isMobile),
-                      const SizedBox(height: 28),
-                      _buildTabBar(isMobile),
-                      const SizedBox(height: 24),
+                      _buildBackButton(
+                        context,
+                      ),
+                      const SizedBox(
+                        height: 20,
+                      ),
+                      _buildHero(
+                        race,
+                        isMobile,
+                      ),
+                      const SizedBox(
+                        height: 28,
+                      ),
+                      _buildTabBar(
+                        isMobile,
+                      ),
+                      const SizedBox(
+                        height: 24,
+                      ),
                       AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
+                        duration: const Duration(
+                          milliseconds: 250,
+                        ),
                         child: KeyedSubtree(
-                          key: ValueKey(_tabIndex),
-                          child: _buildTabContent(race, info, isMobile),
+                          key: ValueKey(
+                            _tabIndex,
+                          ),
+                          child: _buildTabContent(
+                            race,
+                            info,
+                            isMobile,
+                          ),
                         ),
                       ),
                     ],
@@ -67,16 +121,26 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     );
   }
 
-  Widget _buildBackButton(BuildContext context) {
+  Widget _buildBackButton(
+    BuildContext context,
+  ) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: () => Navigator.of(context).pop(),
+        onTap: () => Navigator.of(
+          context,
+        ).pop(),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.arrow_back_ios_new, size: 16, color: Colors.white70),
-            const SizedBox(width: 8),
+            const Icon(
+              Icons.arrow_back_ios_new,
+              size: 16,
+              color: Colors.white70,
+            ),
+            const SizedBox(
+              width: 8,
+            ),
             Text(
               'SCHEDULE',
               style: GoogleFonts.montserrat(
@@ -92,17 +156,25 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     );
   }
 
-  Widget _buildHero(ScheduleRace race, bool isMobile) {
+  Widget _buildHero(
+    ScheduleRace race,
+    bool isMobile,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 5,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.drayveRed,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(
+                  6,
+                ),
               ),
               child: Text(
                 'ROUND ${race.round}',
@@ -114,35 +186,53 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
-            const Icon(Icons.sports_score, size: 16, color: Colors.white70),
-            const SizedBox(width: 6),
+            const SizedBox(
+              width: 12,
+            ),
+            const Icon(
+              Icons.sports_score,
+              size: 16,
+              color: Colors.white70,
+            ),
+            const SizedBox(
+              width: 6,
+            ),
             Text(
               race.dateRange,
               style: GoogleFonts.montserrat(
                 color: Colors.white,
-                fontSize: isMobile ? 13 : 15,
+                fontSize: isMobile
+                    ? 13
+                    : 15,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(
+          height: 16,
+        ),
         Row(
           children: [
             _FlagCircle(
               code: race.countryCode,
               flagUrl: race.rasterFlagUrl,
-              size: isMobile ? 30 : 42,
+              size: isMobile
+                  ? 30
+                  : 42,
             ),
-            const SizedBox(width: 14),
+            const SizedBox(
+              width: 14,
+            ),
             Expanded(
               child: Text(
                 race.countryName,
                 style: GoogleFonts.montserrat(
                   color: Colors.white,
-                  fontSize: isMobile ? 30 : 52,
+                  fontSize: isMobile
+                      ? 30
+                      : 52,
                   fontWeight: FontWeight.w900,
                   height: 1.1,
                 ),
@@ -150,12 +240,16 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(
+          height: 10,
+        ),
         Text(
           race.raceName,
           style: GoogleFonts.montserrat(
             color: Colors.white70,
-            fontSize: isMobile ? 12 : 15,
+            fontSize: isMobile
+                ? 12
+                : 15,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.3,
           ),
@@ -164,28 +258,52 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     );
   }
 
-  Widget _buildTabBar(bool isMobile) {
+  Widget _buildTabBar(
+    bool isMobile,
+  ) {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+          bottom: BorderSide(
+            color: Colors.white.withValues(
+              alpha: 0.12,
+            ),
+          ),
         ),
       ),
       child: Row(
         children: [
-          for (int i = 0; i < _tabs.length; i++)
+          for (
+            int i = 0;
+            i <
+                _tabs.length;
+            i++
+          )
             MouseRegion(
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
-                onTap: () => setState(() => _tabIndex = i),
+                onTap: () => setState(
+                  () => _tabIndex = i,
+                ),
                 child: Container(
-                  padding: EdgeInsets.fromLTRB(0, 0, isMobile ? 24 : 40, 0),
+                  padding: EdgeInsets.fromLTRB(
+                    0,
+                    0,
+                    isMobile
+                        ? 24
+                        : 40,
+                    0,
+                  ),
                   child: Container(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(
+                      bottom: 12,
+                    ),
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
-                          color: _tabIndex == i
+                          color:
+                              _tabIndex ==
+                                  i
                               ? AppColors.drayveRed
                               : Colors.transparent,
                           width: 3,
@@ -195,8 +313,14 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
                     child: Text(
                       _tabs[i],
                       style: GoogleFonts.montserrat(
-                        color: _tabIndex == i ? Colors.white : Colors.white60,
-                        fontSize: isMobile ? 15 : 18,
+                        color:
+                            _tabIndex ==
+                                i
+                            ? Colors.white
+                            : Colors.white60,
+                        fontSize: isMobile
+                            ? 15
+                            : 18,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -216,11 +340,21 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
   ) {
     switch (_tabIndex) {
       case 0:
-        return _ResultsTab(race: race, laps: info?.laps);
+        return _ResultsTab(
+          race: race,
+          laps: info?.laps,
+        );
       case 1:
-        return _CircuitsTab(race: race, info: info, isMobile: isMobile);
+        return _CircuitsTab(
+          race: race,
+          info: info,
+          isMobile: isMobile,
+        );
       default:
-        return _AboutTab(race: race, info: info);
+        return _AboutTab(
+          race: race,
+          info: info,
+        );
     }
   }
 }
@@ -229,7 +363,9 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
 // TAB RESULTS
 // ---------------------------------------------------------------------------
 
-class _ResultsTab extends StatelessWidget {
+class _ResultsTab
+    extends
+        StatelessWidget {
   const _ResultsTab({required this.race, required this.laps});
 
   final ScheduleRace race;
@@ -238,7 +374,9 @@ class _ResultsTab extends StatelessWidget {
   static const double _minTableWidth = 760;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -251,46 +389,89 @@ class _ResultsTab extends StatelessWidget {
             letterSpacing: 1.2,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(
+          height: 14,
+        ),
         Container(
           decoration: BoxDecoration(
             color: AppColors.cardDark,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            borderRadius: BorderRadius.circular(
+              14,
+            ),
+            border: Border.all(
+              color: Colors.white.withValues(
+                alpha: 0.08,
+              ),
+            ),
           ),
           clipBehavior: Clip.antiAlias,
           child: LayoutBuilder(
-            builder: (context, constraints) {
-              final double width = constraints.maxWidth < _minTableWidth
-                  ? _minTableWidth
-                  : constraints.maxWidth;
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: width,
-                  child: Column(
-                    children: [
-                      _row(
-                        header: true,
-                        pos: 'Pos.',
-                        no: 'No.',
-                        driver: 'Driver',
-                        team: 'Team',
-                        lapsText: 'Laps',
-                        time: 'Time / Retired',
-                        pts: 'Pts.',
+            builder:
+                (
+                  context,
+                  constraints,
+                ) {
+                  if (constraints.maxWidth <
+                      700) {
+                    return Column(
+                      children: [
+                        _mobileHeaderRow(),
+                        for (
+                          int i = 0;
+                          i <
+                              race.podium.length;
+                          i++
+                        )
+                          _mobilePodiumRow(
+                            i,
+                            race.podium[i],
+                          ),
+                      ],
+                    );
+                  }
+                  final double width =
+                      constraints.maxWidth <
+                          _minTableWidth
+                      ? _minTableWidth
+                      : constraints.maxWidth;
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(
+                      width: width,
+                      child: Column(
+                        children: [
+                          _row(
+                            header: true,
+                            pos: 'Pos.',
+                            no: 'No.',
+                            driver: 'Driver',
+                            team: 'Team',
+                            lapsText: 'Laps',
+                            time: 'Time / Retired',
+                            pts: 'Pts.',
+                          ),
+                          for (
+                            int i = 0;
+                            i <
+                                race.podium.length;
+                            i++
+                          )
+                            _podiumRow(
+                              i,
+                              race.podium[i],
+                            ),
+                        ],
                       ),
-                      for (int i = 0; i < race.podium.length; i++)
-                        _podiumRow(i, race.podium[i]),
-                    ],
-                  ),
-                ),
-              );
-            },
+                    ),
+                  );
+                },
           ),
         ),
-        if (race.podium.length <= 3) ...[
-          const SizedBox(height: 12),
+        if (race.podium.length <=
+            3) ...[
+          const SizedBox(
+            height: 12,
+          ),
           Text(
             'Menampilkan podium (P1 - P3). Posisi lainnya belum diisi.',
             style: GoogleFonts.montserrat(
@@ -303,28 +484,300 @@ class _ResultsTab extends StatelessWidget {
     );
   }
 
-  Widget _podiumRow(int index, RacePodium podium) {
+  Widget _mobileHeaderRow() {
+    final style = GoogleFonts.montserrat(
+      color: Colors.white54,
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.8,
+    );
+    return Container(
+      height: 38,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundDark,
+        border: Border(
+          bottom: BorderSide(
+            color: Colors.white.withValues(
+              alpha: 0.06,
+            ),
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 34,
+            child: Text(
+              'POS',
+              style: style,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              'DRIVER',
+              style: style,
+            ),
+          ),
+          Text(
+            'TIME / PTS',
+            style: style,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mobilePodiumRow(
+    int index,
+    RacePodium podium,
+  ) {
     final DriverInfo? driver = kDriverInfo[podium.driverCode];
     final Color teamColor =
-        kDriverTeamColor[podium.driverCode] ?? AppColors.textGrey;
-    final String time = index == 0
+        kDriverTeamColor[podium.driverCode] ??
+        AppColors.textGrey;
+    final String driverName =
+        driver?.fullName ??
+        podium.driverCode;
+    final String noStr =
+        driver !=
+            null
+        ? '${driver.number}'
+        : '-';
+    final String team =
+        driver?.team ??
+        '-';
+    final String time =
+        index ==
+            0
         ? podium.result
-        : (podium.result.startsWith('+') ? '${podium.result}s' : podium.result);
+        : (podium.result.startsWith(
+                '+',
+              )
+              ? '${podium.result}s'
+              : podium.result);
     final String lapsStr =
-        podium.laps != null ? '${podium.laps}' : (laps != null ? '$laps' : '-');
-    final String ptsStr = podium.points != null
+        podium.laps !=
+            null
+        ? '${podium.laps}'
+        : (laps !=
+                  null
+              ? '$laps'
+              : '-');
+    final String ptsStr =
+        podium.points !=
+            null
         ? '${podium.points}'
-        : (index < kPodiumPoints.length ? '${kPodiumPoints[index]}' : '0');
-    final String posStr = (podium.positionText == 'R' || podium.positionText == 'W')
+        : (index <
+                  kPodiumPoints.length
+              ? '${kPodiumPoints[index]}'
+              : '0');
+    final String posStr =
+        (podium.positionText ==
+                'R' ||
+            podium.positionText ==
+                'W')
+        ? 'NC'
+        : '${index + 1}';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: Colors.white.withValues(
+              alpha: 0.06,
+            ),
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 34,
+            child: Text(
+              posStr,
+              style: GoogleFonts.montserrat(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Container(
+            width: 3,
+            height: 34,
+            decoration: BoxDecoration(
+              color: teamColor,
+              borderRadius: BorderRadius.circular(
+                2,
+              ),
+            ),
+          ),
+          const SizedBox(
+            width: 8,
+          ),
+          DriverAvatar(
+            driverName: driverName,
+            fallbackAsset: getDriverFallbackAsset(
+              driverName,
+            ),
+            fallbackInitials: podium.driverCode.isNotEmpty
+                ? podium.driverCode
+                : '?',
+            radius: 16,
+            backgroundColor: teamColor.withValues(
+              alpha: 0.85,
+            ),
+          ),
+          const SizedBox(
+            width: 10,
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        driverName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.montserrat(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      width: 5,
+                    ),
+                    Text(
+                      '#$noStr',
+                      style: GoogleFonts.montserrat(
+                        color: Colors.white54,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  height: 2,
+                ),
+                Text(
+                  '$team${lapsStr != '-' ? ' • $lapsStr laps' : ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.montserrat(
+                    color: Colors.white60,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(
+            width: 8,
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                time,
+                style: GoogleFonts.montserrat(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(
+                height: 2,
+              ),
+              Text(
+                '$ptsStr pts',
+                style: GoogleFonts.montserrat(
+                  color:
+                      ptsStr !=
+                          '0'
+                      ? const Color(
+                          0xFFE8002D,
+                        )
+                      : Colors.white38,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _podiumRow(
+    int index,
+    RacePodium podium,
+  ) {
+    final DriverInfo? driver = kDriverInfo[podium.driverCode];
+    final Color teamColor =
+        kDriverTeamColor[podium.driverCode] ??
+        AppColors.textGrey;
+    final String time =
+        index ==
+            0
+        ? podium.result
+        : (podium.result.startsWith(
+                '+',
+              )
+              ? '${podium.result}s'
+              : podium.result);
+    final String lapsStr =
+        podium.laps !=
+            null
+        ? '${podium.laps}'
+        : (laps !=
+                  null
+              ? '$laps'
+              : '-');
+    final String ptsStr =
+        podium.points !=
+            null
+        ? '${podium.points}'
+        : (index <
+                  kPodiumPoints.length
+              ? '${kPodiumPoints[index]}'
+              : '0');
+    final String posStr =
+        (podium.positionText ==
+                'R' ||
+            podium.positionText ==
+                'W')
         ? 'NC'
         : '${index + 1}';
 
     return _row(
       pos: posStr,
-      no: driver != null ? '${driver.number}' : '-',
-      driver: driver?.fullName ?? podium.driverCode,
+      no:
+          driver !=
+              null
+          ? '${driver.number}'
+          : '-',
+      driver:
+          driver?.fullName ??
+          podium.driverCode,
       driverCode: podium.driverCode,
-      team: driver?.team ?? '-',
+      team:
+          driver?.team ??
+          '-',
       teamColor: teamColor,
       lapsText: lapsStr,
       time: time,
@@ -345,18 +798,34 @@ class _ResultsTab extends StatelessWidget {
     required String pts,
   }) {
     final TextStyle baseStyle = GoogleFonts.montserrat(
-      color: header ? Colors.white54 : Colors.white,
-      fontSize: header ? 12 : 14,
-      fontWeight: header ? FontWeight.w700 : FontWeight.w600,
+      color: header
+          ? Colors.white54
+          : Colors.white,
+      fontSize: header
+          ? 12
+          : 14,
+      fontWeight: header
+          ? FontWeight.w700
+          : FontWeight.w600,
     );
 
     return Container(
-      height: header ? 44 : 60,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      height: header
+          ? 44
+          : 60,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 20,
+      ),
       decoration: BoxDecoration(
-        color: header ? AppColors.backgroundDark : Colors.transparent,
+        color: header
+            ? AppColors.backgroundDark
+            : Colors.transparent,
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+          bottom: BorderSide(
+            color: Colors.white.withValues(
+              alpha: 0.06,
+            ),
+          ),
         ),
       ),
       child: Row(
@@ -367,11 +836,19 @@ class _ResultsTab extends StatelessWidget {
               pos,
               style: baseStyle.copyWith(
                 fontWeight: FontWeight.w800,
-                fontSize: header ? 12 : 16,
+                fontSize: header
+                    ? 12
+                    : 16,
               ),
             ),
           ),
-          SizedBox(width: 56, child: Text(no, style: baseStyle)),
+          SizedBox(
+            width: 56,
+            child: Text(
+              no,
+              style: baseStyle,
+            ),
+          ),
           Expanded(
             flex: 3,
             child: Row(
@@ -379,12 +856,25 @@ class _ResultsTab extends StatelessWidget {
                 if (!header) ...[
                   DriverAvatar(
                     driverName: driver,
-                    fallbackAsset: getDriverFallbackAsset(driver),
-                    fallbackInitials: driverCode ?? (driver.isNotEmpty ? driver[0] : '?'),
+                    fallbackAsset: getDriverFallbackAsset(
+                      driver,
+                    ),
+                    fallbackInitials:
+                        driverCode ??
+                        (driver.isNotEmpty
+                            ? driver[0]
+                            : '?'),
                     radius: 15,
-                    backgroundColor: (teamColor ?? AppColors.textGrey).withValues(alpha: 0.85),
+                    backgroundColor:
+                        (teamColor ??
+                                AppColors.textGrey)
+                            .withValues(
+                              alpha: 0.85,
+                            ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(
+                    width: 10,
+                  ),
                 ],
                 Flexible(
                   child: Text(
@@ -393,8 +883,11 @@ class _ResultsTab extends StatelessWidget {
                     style: baseStyle,
                   ),
                 ),
-                if (driverCode != null) ...[
-                  const SizedBox(width: 8),
+                if (driverCode !=
+                    null) ...[
+                  const SizedBox(
+                    width: 8,
+                  ),
                   Text(
                     driverCode,
                     style: baseStyle.copyWith(
@@ -410,16 +903,21 @@ class _ResultsTab extends StatelessWidget {
             flex: 3,
             child: Row(
               children: [
-                if (teamColor != null) ...[
+                if (teamColor !=
+                    null) ...[
                   Container(
                     width: 4,
                     height: 20,
                     decoration: BoxDecoration(
                       color: teamColor,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(
+                        2,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(
+                    width: 10,
+                  ),
                 ],
                 Flexible(
                   child: Text(
@@ -431,14 +929,28 @@ class _ResultsTab extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: 70, child: Text(lapsText, style: baseStyle)),
-          Expanded(flex: 2, child: Text(time, style: baseStyle)),
+          SizedBox(
+            width: 70,
+            child: Text(
+              lapsText,
+              style: baseStyle,
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              time,
+              style: baseStyle,
+            ),
+          ),
           SizedBox(
             width: 50,
             child: Text(
               pts,
               textAlign: TextAlign.right,
-              style: baseStyle.copyWith(fontWeight: FontWeight.w800),
+              style: baseStyle.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -451,77 +963,133 @@ class _ResultsTab extends StatelessWidget {
 // TAB CIRCUITS
 // ---------------------------------------------------------------------------
 
-class _CircuitsTab extends StatelessWidget {
-  const _CircuitsTab({
-    required this.race,
-    required this.info,
-    required this.isMobile,
-  });
+class _CircuitsTab
+    extends
+        StatelessWidget {
+  const _CircuitsTab({required this.race, required this.info, required this.isMobile});
 
   final ScheduleRace race;
   final RaceCircuitInfo? info;
   final bool isMobile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     final RaceCircuitInfo? c = info;
-    if (c == null) {
-      return const _EmptyState(text: 'Data circuit belum diisi.');
+    if (c ==
+        null) {
+      return const _EmptyState(
+        text: 'Data circuit belum diisi.',
+      );
     }
 
-    final stats = <_StatData>[
-      _StatData('Circuit Length', c.lengthKm.toStringAsFixed(3), 'km'),
-      _StatData('First Grand Prix', '${c.firstGrandPrix}', null),
-      _StatData('Number of Laps', '${c.laps}', null),
-      _StatData(
-        'Fastest Lap Time',
-        c.fastestLapTime ?? '--',
-        null,
-        sub: c.fastestLapHolder,
-      ),
-      _StatData('Race Distance', _trimDistance(c.raceDistanceKm), 'km'),
-    ];
+    final stats =
+        <
+          _StatData
+        >[
+          _StatData(
+            'Circuit Length',
+            c.lengthKm.toStringAsFixed(
+              3,
+            ),
+            'km',
+          ),
+          _StatData(
+            'First Grand Prix',
+            '${c.firstGrandPrix}',
+            null,
+          ),
+          _StatData(
+            'Number of Laps',
+            '${c.laps}',
+            null,
+          ),
+          _StatData(
+            'Fastest Lap Time',
+            c.fastestLapTime ??
+                '--',
+            null,
+            sub: c.fastestLapHolder,
+          ),
+          _StatData(
+            'Race Distance',
+            _trimDistance(
+              c.raceDistanceKm,
+            ),
+            'km',
+          ),
+        ];
 
     final Widget trackMap = AspectRatio(
-      aspectRatio: 16 / 10,
+      aspectRatio:
+          16 /
+          10,
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.cardDark,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          borderRadius: BorderRadius.circular(
+            14,
+          ),
+          border: Border.all(
+            color: Colors.white.withValues(
+              alpha: 0.08,
+            ),
+          ),
         ),
         clipBehavior: Clip.antiAlias,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(
+          16,
+        ),
         child: DrayveNetworkImage(
           imageUrl: race.trackImageUrl,
           fit: BoxFit.contain,
-          placeholder: (_) => const Center(
-            child: CircularProgressIndicator(color: Color(0xFFE10600)),
-          ),
-          errorWidget: (_) => Image.asset(
-            c.trackMapPath,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.route_outlined,
-                    size: 56,
-                    color: Colors.white.withValues(alpha: 0.18),
+          placeholder:
+              (
+                _,
+              ) => const Center(
+                child: CircularProgressIndicator(
+                  color: Color(
+                    0xFFE10600,
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Track map belum tersedia',
-                    style: GoogleFonts.montserrat(
-                      color: AppColors.textGrey,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+          errorWidget:
+              (
+                _,
+              ) => Image.asset(
+                c.trackMapPath,
+                fit: BoxFit.contain,
+                errorBuilder:
+                    (
+                      context,
+                      error,
+                      stackTrace,
+                    ) => Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.route_outlined,
+                            size: 56,
+                            color: Colors.white.withValues(
+                              alpha: 0.18,
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          Text(
+                            'Track map belum tersedia',
+                            style: GoogleFonts.montserrat(
+                              color: AppColors.textGrey,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+              ),
         ),
       ),
     );
@@ -533,41 +1101,84 @@ class _CircuitsTab extends StatelessWidget {
           c.circuitName,
           style: GoogleFonts.montserrat(
             color: Colors.white,
-            fontSize: isMobile ? 20 : 24,
+            fontSize: isMobile
+                ? 20
+                : 24,
             fontWeight: FontWeight.w800,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(
+          height: 4,
+        ),
         Text(
           c.location,
-          style: GoogleFonts.montserrat(color: Colors.white60, fontSize: 14),
+          style: GoogleFonts.montserrat(
+            color: Colors.white60,
+            fontSize: 14,
+          ),
         ),
-        const SizedBox(height: 20),
-        for (final s in stats) _StatTile(data: s, isMobile: isMobile),
+        const SizedBox(
+          height: 20,
+        ),
+        for (final s in stats)
+          _StatTile(
+            data: s,
+            isMobile: isMobile,
+          ),
       ],
     );
 
     if (isMobile) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [trackMap, const SizedBox(height: 24), statsColumn],
+        children: [
+          trackMap,
+          const SizedBox(
+            height: 24,
+          ),
+          statsColumn,
+        ],
       );
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(flex: 5, child: trackMap),
-        const SizedBox(width: 40),
-        Expanded(flex: 4, child: statsColumn),
+        Expanded(
+          flex: 5,
+          child: trackMap,
+        ),
+        const SizedBox(
+          width: 40,
+        ),
+        Expanded(
+          flex: 4,
+          child: statsColumn,
+        ),
       ],
     );
   }
 
-  String _trimDistance(double km) {
-    String s = km.toStringAsFixed(3);
-    if (s.contains('.')) {
-      s = s.replaceAll(RegExp(r'0+$'), '');
-      s = s.replaceAll(RegExp(r'\.$'), '');
+  String _trimDistance(
+    double km,
+  ) {
+    String s = km.toStringAsFixed(
+      3,
+    );
+    if (s.contains(
+      '.',
+    )) {
+      s = s.replaceAll(
+        RegExp(
+          r'0+$',
+        ),
+        '',
+      );
+      s = s.replaceAll(
+        RegExp(
+          r'\.$',
+        ),
+        '',
+      );
     }
     return s;
   }
@@ -582,22 +1193,37 @@ class _StatData {
   const _StatData(this.label, this.value, this.unit, {this.sub});
 }
 
-class _StatTile extends StatelessWidget {
+class _StatTile
+    extends
+        StatelessWidget {
   const _StatTile({required this.data, required this.isMobile});
 
   final _StatData data;
   final bool isMobile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      margin: const EdgeInsets.only(
+        bottom: 12,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 18,
+        vertical: 14,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        borderRadius: BorderRadius.circular(
+          12,
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(
+            alpha: 0.08,
+          ),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -611,7 +1237,9 @@ class _StatTile extends StatelessWidget {
               letterSpacing: 1.0,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(
+            height: 6,
+          ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -620,12 +1248,17 @@ class _StatTile extends StatelessWidget {
                 data.value,
                 style: GoogleFonts.montserrat(
                   color: Colors.white,
-                  fontSize: isMobile ? 26 : 32,
+                  fontSize: isMobile
+                      ? 26
+                      : 32,
                   fontWeight: FontWeight.w900,
                 ),
               ),
-              if (data.unit != null) ...[
-                const SizedBox(width: 6),
+              if (data.unit !=
+                  null) ...[
+                const SizedBox(
+                  width: 6,
+                ),
                 Text(
                   data.unit!,
                   style: GoogleFonts.montserrat(
@@ -637,8 +1270,11 @@ class _StatTile extends StatelessWidget {
               ],
             ],
           ),
-          if (data.sub != null) ...[
-            const SizedBox(height: 2),
+          if (data.sub !=
+              null) ...[
+            const SizedBox(
+              height: 2,
+            ),
             Text(
               data.sub!,
               style: GoogleFonts.montserrat(
@@ -658,43 +1294,66 @@ class _StatTile extends StatelessWidget {
 // TAB ABOUT
 // ---------------------------------------------------------------------------
 
-class _AboutTab extends StatelessWidget {
+class _AboutTab
+    extends
+        StatelessWidget {
   const _AboutTab({required this.race, required this.info});
 
   final ScheduleRace race;
   final RaceCircuitInfo? info;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     final RaceCircuitInfo? c = info;
-    if (c == null) {
-      return const _EmptyState(text: 'Informasi About belum diisi.');
+    if (c ==
+        null) {
+      return const _EmptyState(
+        text: 'Informasi About belum diisi.',
+      );
     }
 
-    final String firstGp = c.firstGrandPrix >= 2026
+    final String firstGp =
+        c.firstGrandPrix >=
+            2026
         ? 'Grand Prix pertama di ${c.circuitName} digelar pada ${c.firstGrandPrix}.'
         : 'Grand Prix pertama di ${c.circuitName} digelar pada ${c.firstGrandPrix}, '
-            'sehingga sudah ${2026 - c.firstGrandPrix} tahun sejak debutnya di kalender F1.';
+              'sehingga sudah ${2026 - c.firstGrandPrix} tahun sejak debutnya di kalender F1.';
 
-    final String fastest = c.fastestLapTime == null
+    final String fastest =
+        c.fastestLapTime ==
+            null
         ? 'Rekor lap resmi belum tercatat di circuit ini.'
         : 'Lap tercepat tercatat ${c.fastestLapTime} oleh ${c.fastestLapHolder ?? '-'}.';
 
-    final items = <MapEntry<String, String>>[
-      MapEntry(
-        'Where is the ${c.circuitName}?',
-        '${c.circuitName} berlokasi di ${c.location} dan menjadi tuan rumah '
-            '${race.raceName}.',
-      ),
-      MapEntry('When was its first Grand Prix?', firstGp),
-      MapEntry(
-        'How long is the circuit?',
-        'Panjang lintasan ${c.lengthKm.toStringAsFixed(3)} km. Balapan '
-            'berlangsung ${c.laps} lap dengan total jarak '
-            '${c.raceDistanceKm} km.',
-      ),
-      MapEntry('What is the fastest lap?', fastest),
-    ];
+    final items =
+        <
+          MapEntry<
+            String,
+            String
+          >
+        >[
+          MapEntry(
+            'Where is the ${c.circuitName}?',
+            '${c.circuitName} berlokasi di ${c.location} dan menjadi tuan rumah '
+                '${race.raceName}.',
+          ),
+          MapEntry(
+            'When was its first Grand Prix?',
+            firstGp,
+          ),
+          MapEntry(
+            'How long is the circuit?',
+            'Panjang lintasan ${c.lengthKm.toStringAsFixed(3)} km. Balapan '
+                'berlangsung ${c.laps} lap dengan total jarak '
+                '${c.raceDistanceKm} km.',
+          ),
+          MapEntry(
+            'What is the fastest lap?',
+            fastest,
+          ),
+        ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -708,36 +1367,67 @@ class _AboutTab extends StatelessWidget {
             letterSpacing: 1.0,
           ),
         ),
-        const SizedBox(height: 14),
-        for (final item in items) _FaqTile(question: item.key, answer: item.value),
+        const SizedBox(
+          height: 14,
+        ),
+        for (final item in items)
+          _FaqTile(
+            question: item.key,
+            answer: item.value,
+          ),
       ],
     );
   }
 }
 
-class _FaqTile extends StatelessWidget {
+class _FaqTile
+    extends
+        StatelessWidget {
   const _FaqTile({required this.question, required this.answer});
 
   final String question;
   final String answer;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(
+        bottom: 10,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        borderRadius: BorderRadius.circular(
+          12,
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(
+            alpha: 0.08,
+          ),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        data:
+            Theme.of(
+              context,
+            ).copyWith(
+              dividerColor: Colors.transparent,
+            ),
         child: ExpansionTile(
           iconColor: AppColors.drayveRed,
           collapsedIconColor: Colors.white70,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-          childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+          tilePadding: const EdgeInsets.symmetric(
+            horizontal: 18,
+            vertical: 4,
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(
+            18,
+            0,
+            18,
+            16,
+          ),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           title: Text(
             question,
@@ -767,29 +1457,45 @@ class _FaqTile extends StatelessWidget {
 // WIDGET BERSAMA
 // ---------------------------------------------------------------------------
 
-class _EmptyState extends StatelessWidget {
+class _EmptyState
+    extends
+        StatelessWidget {
   const _EmptyState({required this.text});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 56),
+      padding: const EdgeInsets.symmetric(
+        vertical: 56,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        borderRadius: BorderRadius.circular(
+          14,
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(
+            alpha: 0.08,
+          ),
+        ),
       ),
       child: Column(
         children: [
           Icon(
             Icons.inbox_outlined,
             size: 44,
-            color: Colors.white.withValues(alpha: 0.25),
+            color: Colors.white.withValues(
+              alpha: 0.25,
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(
+            height: 12,
+          ),
           Text(
             text,
             style: GoogleFonts.montserrat(
@@ -804,7 +1510,9 @@ class _EmptyState extends StatelessWidget {
 }
 
 /// Bendera bulat. Memuat bendera dari [flagUrl] (flagcdn), fallback ke aset lokal atau kode negara.
-class _FlagCircle extends StatelessWidget {
+class _FlagCircle
+    extends
+        StatelessWidget {
   const _FlagCircle({required this.code, this.flagUrl, required this.size});
 
   final String code;
@@ -812,35 +1520,52 @@ class _FlagCircle extends StatelessWidget {
   final double size;
 
   Widget _fallback() => Container(
-        color: Colors.white.withValues(alpha: 0.12),
-        alignment: Alignment.center,
-        child: Text(
-          code.toUpperCase(),
-          style: GoogleFonts.montserrat(
-            color: Colors.white70,
-            fontSize: size * 0.38,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      );
+    color: Colors.white.withValues(
+      alpha: 0.12,
+    ),
+    alignment: Alignment.center,
+    child: Text(
+      code.toUpperCase(),
+      style: GoogleFonts.montserrat(
+        color: Colors.white70,
+        fontSize:
+            size *
+            0.38,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+  );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     return ClipOval(
       child: SizedBox(
         width: size,
         height: size,
-        child: flagUrl != null && flagUrl!.isNotEmpty
+        child:
+            flagUrl !=
+                    null &&
+                flagUrl!.isNotEmpty
             ? DrayveNetworkImage(
                 imageUrl: flagUrl!,
                 fit: BoxFit.cover,
-                placeholder: (_) => _fallback(),
-                errorWidget: (_) => _fallback(),
+                placeholder: (
+                  _,
+                ) => _fallback(),
+                errorWidget: (
+                  _,
+                ) => _fallback(),
               )
             : Image.asset(
                 'assets/images/flags/${code.toLowerCase()}.png',
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => _fallback(),
+                errorBuilder: (
+                  context,
+                  error,
+                  stackTrace,
+                ) => _fallback(),
               ),
       ),
     );

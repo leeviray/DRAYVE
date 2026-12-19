@@ -320,32 +320,12 @@ class _DriverCardState
                               smoothPointer,
                               _,
                             ) {
-                              return AnimatedScale(
-                                scale: scale,
+                              final cardBox = AnimatedContainer(
                                 duration: const Duration(
-                                  milliseconds: 220,
+                                  milliseconds: 240,
                                 ),
                                 curve: Curves.easeOutCubic,
-                                child: Transform(
-                                  alignment: Alignment.center,
-                                  transform: Matrix4.identity()
-                                    ..setEntry(
-                                      3,
-                                      2,
-                                      0.001,
-                                    )
-                                    ..rotateX(
-                                      tiltX,
-                                    )
-                                    ..rotateY(
-                                      tiltY,
-                                    ),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(
-                                      milliseconds: 240,
-                                    ),
-                                    curve: Curves.easeOutCubic,
-                                    decoration: BoxDecoration(
+                                decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(
                                         20,
                                       ),
@@ -409,6 +389,7 @@ class _DriverCardState
                                             driver.fotoMobil,
                                             fit: BoxFit.contain,
                                             alignment: Alignment.bottomLeft,
+                                            cacheWidth: kIsWeb ? null : 480,
                                             errorBuilder: (
                                               context,
                                               error,
@@ -432,6 +413,7 @@ class _DriverCardState
                                             driver.fotoAset,
                                             fit: BoxFit.contain,
                                             alignment: Alignment.topCenter, // Fokuskan jangkar gambar di kepala
+                                            cacheHeight: kIsWeb ? null : 640,
                                             errorBuilder:
                                                 (
                                                   context,
@@ -559,10 +541,7 @@ class _DriverCardState
                                           child: Container(
                                             width: 36,
                                             height: 36,
-                                            decoration: BoxDecoration(
-                                              color: const Color(
-                                                0xFFD9D9D9,
-                                              ),
+                                            foregroundDecoration: BoxDecoration(
                                               shape: BoxShape.circle,
                                               border: Border.all(
                                                 color: Colors.white.withValues(
@@ -571,21 +550,28 @@ class _DriverCardState
                                                 width: 1.5,
                                               ),
                                             ),
-                                            clipBehavior: Clip.antiAlias,
-                                            child: Image.asset(
-                                              'assets/images/flags/${driver.negara.toLowerCase()}.webp',
-                                              fit: BoxFit.cover,
-                                              cacheWidth: 96,
-                                              errorBuilder:
-                                                  (
-                                                    context,
-                                                    error,
-                                                    stackTrace,
-                                                  ) => const Icon(
-                                                    Icons.flag,
-                                                    size: 20,
-                                                    color: Colors.black54,
-                                                  ),
+                                            child: ClipOval(
+                                              child: Image.asset(
+                                                'assets/images/flags/${driver.negara.toLowerCase()}.webp',
+                                                width: 36,
+                                                height: 36,
+                                                fit: BoxFit.cover,
+                                                cacheWidth: 96,
+                                                errorBuilder:
+                                                    (
+                                                      context,
+                                                      error,
+                                                      stackTrace,
+                                                    ) => Container(
+                                                      color: const Color(0xFFD9D9D9),
+                                                      alignment: Alignment.center,
+                                                      child: const Icon(
+                                                        Icons.flag,
+                                                        size: 20,
+                                                        color: Colors.black54,
+                                                      ),
+                                                    ),
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -601,14 +587,20 @@ class _DriverCardState
                                               return GestureDetector(
                                                 onTap: () async {
                                                   if (!context.read<AuthProvider>().isLoggedIn) {
-                                                    await Navigator.push(
+                                                    final loggedIn = await Navigator.push(
                                                       context,
                                                       DrayvePageRoute(
                                                         builder: (_) => const AuthPage(),
                                                       ),
                                                     );
+                                                    if (loggedIn == true && context.mounted) {
+                                                      await favoriteProvider.toggleFavorite(
+                                                        driver.nama,
+                                                        forceFavorite: true,
+                                                      );
+                                                    }
                                                   } else {
-                                                    favoriteProvider.toggleFavorite(driver.nama);
+                                                    await favoriteProvider.toggleFavorite(driver.nama);
                                                   }
                                                 },
                                                 child: AnimatedContainer(
@@ -659,8 +651,24 @@ class _DriverCardState
                                         ),
                                       ],
                                     ),
-                                  ),
+                                  );
+
+                              return AnimatedScale(
+                                scale: scale,
+                                duration: const Duration(
+                                  milliseconds: 220,
                                 ),
+                                curve: Curves.easeOutCubic,
+                                child: kIsWeb
+                                    ? Transform(
+                                        alignment: Alignment.center,
+                                        transform: Matrix4.identity()
+                                          ..setEntry(3, 2, 0.001)
+                                          ..rotateX(tiltX)
+                                          ..rotateY(tiltY),
+                                        child: cardBox,
+                                      )
+                                    : cardBox,
                               );
                             },
                       ),

@@ -1,13 +1,16 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:drayve/widgets/drayve_network_image.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:drayve/data/data_sosmed.dart';
 import 'package:drayve/data/f1_photos.dart';
 import 'package:drayve/pages/login_signup_page.dart';
 import 'package:drayve/providers/auth_provider.dart';
+import 'package:drayve/providers/favorite_provider.dart';
 import 'package:drayve/pages/photo_viewer_page.dart';
 
 class LatestPostTab
@@ -17,8 +20,16 @@ class LatestPostTab
   final String driverTeam;
   final String fotoAset;
   final bool isMobile;
+  final VoidCallback? onOpenDiscussion;
 
-  const LatestPostTab({super.key, required this.driverName, required this.driverTeam, required this.fotoAset, required this.isMobile});
+  const LatestPostTab({
+    super.key,
+    required this.driverName,
+    required this.driverTeam,
+    required this.fotoAset,
+    required this.isMobile,
+    this.onOpenDiscussion,
+  });
 
   @override
   Widget build(
@@ -84,6 +95,7 @@ class LatestPostTab
                 driverName: driverName,
                 driverTeam: driverTeam,
                 fotoAset: fotoAset,
+                onOpenDiscussion: onOpenDiscussion,
               ),
             ),
         ],
@@ -100,8 +112,17 @@ class InteractivePostCard
   final String driverName;
   final String driverTeam;
   final String fotoAset;
+  final VoidCallback? onOpenDiscussion;
 
-  const InteractivePostCard({super.key, required this.post, this.postIndex = 0, required this.driverName, required this.driverTeam, required this.fotoAset});
+  const InteractivePostCard({
+    super.key,
+    required this.post,
+    this.postIndex = 0,
+    required this.driverName,
+    required this.driverTeam,
+    required this.fotoAset,
+    this.onOpenDiscussion,
+  });
 
   @override
   State<
@@ -115,14 +136,7 @@ class _InteractivePostCardState
         State<
           InteractivePostCard
         > {
-  bool isLiked = false;
-  late int currentLikes;
-
-  @override
-  void initState() {
-    super.initState();
-    currentLikes = widget.post.likes;
-  }
+  String get _postKey => '${widget.driverName}_${widget.postIndex}';
 
   void _openPhoto(ImageProvider provider, String tag) {
     Navigator.push(
@@ -138,63 +152,41 @@ class _InteractivePostCardState
   }
 
   Future<void> _handleLike() async {
+    final favoriteProvider = context.read<FavoriteProvider>();
     if (!context.read<AuthProvider>().isLoggedIn) {
-      // PAKAI GLOBAL STATE
       final result = await Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => const AuthPage()),
       );
-      if (result == true) {
-        setState(() {
-          isLiked = true;
-          currentLikes++;
-        });
+      if (result == true && mounted) {
+        await favoriteProvider.togglePostLike(_postKey, forceLike: true);
       }
     } else {
-      setState(() {
-        isLiked = !isLiked;
-        isLiked ? currentLikes++ : currentLikes--;
-      });
+      await favoriteProvider.togglePostLike(_postKey);
     }
   }
 
-  Future<
-    void
-  >
-  _handleComment() async {
-    if (!context.read<AuthProvider>().isLoggedIn) {
-      // PAKAI GLOBAL STATE
-      final result = await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (
-            context,
-          ) => const AuthPage(),
-        ),
-      );
-      if (result ==
-          true) {
-        setState(
-          () {},
-        );
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(
-          const SnackBar(
-            content: Text(
-              "Welcome back! You can now reply to posts.",
-            ),
-          ),
-        );
-      }
-    } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(
-        const SnackBar(
+  void _handleComment() {
+    widget.onOpenDiscussion?.call();
+  }
+
+  Future<void> _handleShare() async {
+    final shareText =
+        '${widget.driverName} (${widget.driverTeam}) on DRAYVE:\n'
+        '"${widget.post.content}"\n\n'
+        'https://drayve-l44p1.web.app';
+    try {
+      await Share.share(shareText, subject: '${widget.driverName} - DRAYVE');
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: shareText));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
           content: Text(
-            "Comment dialog will appear here.",
+            'Post copied to clipboard!',
+            style: GoogleFonts.montserrat(),
           ),
+          backgroundColor: const Color(0xFFE8002D),
         ),
       );
     }
@@ -204,6 +196,10 @@ class _InteractivePostCardState
   Widget build(
     BuildContext context,
   ) {
+    final favoriteProvider = context.watch<FavoriteProvider>();
+    final bool isLiked = favoriteProvider.isPostLiked(_postKey);
+    final int currentLikes = widget.post.likes + (isLiked ? 1 : 0);
+
     return Container(
       margin: const EdgeInsets.only(
         bottom: 32,
@@ -242,6 +238,7 @@ class _InteractivePostCardState
                   widget.fotoAset,
                   fit: BoxFit.cover,
                   alignment: Alignment.topCenter,
+                  cacheWidth: kIsWeb ? null : 160,
                   errorBuilder:
                       (
                         context,
@@ -402,7 +399,7 @@ class _InteractivePostCardState
               MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
-                  onTap: _handleComment,
+                  onTap: _handleShare,
                   child: _buildActionBtn(
                     Icons.share,
                     "Share",

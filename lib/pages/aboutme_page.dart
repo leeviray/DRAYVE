@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'dart:math'
     as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:drayve/widgets/interactive.dart';
@@ -14,7 +15,6 @@ class ProfileContent {
   static const name = 'LEEVI QUSHAI\nRAY IFTIKHAR';
   static const email = '25051204390@mhs.unesa.ac.id';
 
-  static const background = 'assets/images/background.webp';
   static const portrait = 'assets/images/profile_cutout.webp';
   static const previous = 'assets/icons/arcticons_music-speed-changer-1.webp';
   static const play = 'assets/icons/arcticons_booming-music.webp';
@@ -170,7 +170,7 @@ class AboutMePage
             ),
           ),
           child: Text(
-            "Version 1.0.0",
+            "Version 2.0.0",
             style: GoogleFonts.montserrat(
               color: Colors.white54,
               fontSize: 12,
@@ -454,19 +454,25 @@ class _InteractiveProfileCardState
                       borderRadius: BorderRadius.circular(
                         48,
                       ),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(
-                          sigmaX: 2,
-                          sigmaY: 2,
-                        ),
-                        child: ColoredBox(
-                          color: Colors.black.withOpacity(
-                            _isPlaying
-                                ? 0.3
-                                : 0.12,
-                          ),
-                        ),
-                      ),
+                      child: kIsWeb
+                          ? BackdropFilter(
+                              filter: ImageFilter.blur(
+                                sigmaX: 2,
+                                sigmaY: 2,
+                              ),
+                              child: ColoredBox(
+                                color: Colors.black.withOpacity(
+                                  _isPlaying
+                                      ? 0.3
+                                      : 0.12,
+                                ),
+                              ),
+                            )
+                          : ColoredBox(
+                              color: Colors.black.withValues(
+                                alpha: _isPlaying ? 0.3 : 0.12,
+                              ),
+                            ),
                     ),
                   ),
                   isWide
@@ -627,15 +633,16 @@ class _GlassCard
     clipBehavior: Clip.none,
     children: [
       Positioned.fill(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(
-            borderRadius,
-          ),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: 18,
-              sigmaY: 18,
+        child: RepaintBoundary(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(
+              borderRadius,
             ),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: kIsWeb ? 18 : 8,
+                sigmaY: kIsWeb ? 18 : 8,
+              ),
             child: AnimatedContainer(
               duration: const Duration(
                 milliseconds: 400,
@@ -661,6 +668,7 @@ class _GlassCard
                 ),
               ),
             ),
+          ),
           ),
         ),
       ),
@@ -1250,13 +1258,13 @@ class _SocialIconState
         >
     with
         TickerProviderStateMixin {
-  // Animasi melayang (floating) terus-menerus
+  // Animasi melayang (floating) terus-menerus (dimatikan di mobile agar hemat baterai & CPU/GPU)
   late final AnimationController _float = AnimationController(
     vsync: this,
     duration: const Duration(
       milliseconds: 2600,
     ),
-  )..repeat();
+  );
 
   // Animasi pop-in saat ganti anggota
   late final AnimationController _pop = AnimationController(
@@ -1271,6 +1279,7 @@ class _SocialIconState
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) _float.repeat();
     _playPop();
   }
 
@@ -1438,7 +1447,7 @@ class _AnimatedHeadphonesState
     duration: const Duration(
       milliseconds: 3200,
     ),
-  )..repeat();
+  );
 
   late final AnimationController _beat = AnimationController(
     vsync: this,
@@ -1450,6 +1459,7 @@ class _AnimatedHeadphonesState
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) _idle.repeat();
     if (widget.isPlaying) _beat.repeat();
   }
 
@@ -1783,18 +1793,24 @@ class _AnimatedGradientBackgroundState
         >
     with
         SingleTickerProviderStateMixin {
-  // Gerakan blob cahaya yang terus "bernapas"
+  // Gerakan blob cahaya yang terus "bernapas" (hanya di Web agar mobile hemat GPU)
   late final AnimationController _drift = AnimationController(
     vsync: this,
     duration: const Duration(
       seconds: 14,
     ),
-  )..repeat();
+  );
 
   static const _switchDuration = Duration(
     milliseconds: 1200,
   );
   static const _switchCurve = Curves.easeInOutCubic;
+
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb) _drift.repeat();
+  }
 
   @override
   void dispose() {
@@ -1955,6 +1971,7 @@ _buildAssetImage(
     height: height,
     fit: BoxFit.contain,
     alignment: alignment,
+    cacheWidth: kIsWeb ? null : 128,
     errorBuilder:
         (
           context,
@@ -1986,6 +2003,7 @@ _buildPortrait(
     assetPath,
     fit: BoxFit.contain,
     alignment: alignment,
+    cacheHeight: kIsWeb ? null : 720,
     errorBuilder:
         (
           context,

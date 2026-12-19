@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:drayve/services/api_services.dart';
 import 'package:drayve/widgets/drayve_network_image.dart';
@@ -73,6 +74,7 @@ class _DriverAvatarState extends State<DriverAvatar> {
         asset,
         fit: BoxFit.cover,
         alignment: Alignment.topCenter,
+        cacheWidth: kIsWeb ? null : 128,
         errorBuilder: (_, _, _) => _buildInitialsFallback(),
       );
     }

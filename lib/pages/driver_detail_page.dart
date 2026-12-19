@@ -1,3 +1,10 @@
+import 'dart:ui'
+    show
+        ImageFilter;
+
+import 'package:flutter/foundation.dart'
+    show
+        kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -232,8 +239,16 @@ class _DriverDetailPageState
               )
         : '';
 
+    final bool useBottomNav =
+        isMobile &&
+        !kIsWeb;
+
     return Scaffold(
       backgroundColor: Colors.black,
+      bottomNavigationBar: useBottomNav
+          ? _buildBottomNav()
+          : null,
+      extendBody: useBottomNav,
       body: Stack(
         children: [
           const Positioned.fill(
@@ -263,9 +278,11 @@ class _DriverDetailPageState
                     horizontal: isMobile
                         ? 18
                         : 28,
-                    vertical: isMobile
-                        ? 6
-                        : 14,
+                    vertical: useBottomNav
+                        ? 14
+                        : (isMobile
+                              ? 6
+                              : 14),
                   ),
                   borderRadius: isMobile
                       ? 24
@@ -304,7 +321,8 @@ class _DriverDetailPageState
                         ),
                       ),
 
-                      if (isMobile)
+                      if (isMobile &&
+                          !useBottomNav)
                         IconButton(
                           icon: AnimatedSwitcher(
                             duration: const Duration(
@@ -362,7 +380,7 @@ class _DriverDetailPageState
                             });
                           },
                         )
-                      else
+                      else if (!isMobile)
                         Expanded(
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.end,
@@ -395,6 +413,11 @@ class _DriverDetailPageState
                   children: [
                     SingleChildScrollView(
                       controller: _scrollController,
+                      padding: EdgeInsets.only(
+                        bottom: useBottomNav
+                            ? 110.0
+                            : 0.0,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -489,7 +512,8 @@ class _DriverDetailPageState
                       ),
                     ),
 
-                    if (isMobile)
+                    if (isMobile &&
+                        !useBottomNav)
                       Positioned.fill(
                         child: IgnorePointer(
                           ignoring: !_isMobileMenuOpen,
@@ -514,7 +538,8 @@ class _DriverDetailPageState
                         ),
                       ),
 
-                    if (isMobile)
+                    if (isMobile &&
+                        !useBottomNav)
                       Align(
                         alignment: Alignment.topCenter,
                         child: Padding(
@@ -579,6 +604,147 @@ class _DriverDetailPageState
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    const items =
+        <
+          (
+            String,
+            IconData,
+            IconData,
+          )
+        >[
+          (
+            'Statistics',
+            Icons.analytics_outlined,
+            Icons.analytics,
+          ),
+          (
+            'Biography',
+            Icons.menu_book_outlined,
+            Icons.menu_book_rounded,
+          ),
+          (
+            'Latest Post',
+            Icons.feed_outlined,
+            Icons.feed,
+          ),
+          (
+            'Discussion',
+            Icons.forum_outlined,
+            Icons.forum,
+          ),
+        ];
+
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(
+          14,
+          0,
+          14,
+          12,
+        ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(
+            28,
+          ),
+          border: Border.all(
+            color: Colors.white.withValues(
+              alpha: 0.2,
+            ),
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(
+            28,
+          ),
+          child: RepaintBoundary(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: 14,
+                sigmaY: 14,
+              ),
+              child: Container(
+                height: 74,
+                color: Colors.black.withValues(
+                  alpha: 0.22,
+                ),
+                child: Row(
+                  children: [
+                    for (final item in items)
+                      Expanded(
+                        child: _buildBottomNavItem(
+                          item.$1,
+                          item.$2,
+                          item.$3,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomNavItem(
+    String title,
+    IconData icon,
+    IconData selectedIcon,
+  ) {
+    final bool isSelected =
+        _activeTab ==
+        title;
+    final color = isSelected
+        ? const Color(
+            0xFFE8002D,
+          )
+        : Colors.white70;
+    return InkWell(
+      onTap: () {
+        if (_activeTab !=
+            title) {
+          setState(
+            () => _activeTab = title,
+          );
+        }
+      },
+      borderRadius: BorderRadius.circular(
+        28,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            isSelected
+                ? selectedIcon
+                : icon,
+            color: color,
+            size: 27,
+          ),
+          const SizedBox(
+            height: 4,
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              title,
+              style: GoogleFonts.montserrat(
+                color: color,
+                fontSize: 11.5,
+                fontWeight: isSelected
+                    ? FontWeight.bold
+                    : FontWeight.w500,
+              ),
+            ),
           ),
         ],
       ),
@@ -767,6 +933,7 @@ class _DriverDetailPageState
         driverTeam: widget.driver.tim,
         fotoAset: widget.driver.fotoAset,
         isMobile: isMobile,
+        onOpenDiscussion: () => setState(() => _activeTab = 'Discussion'),
       );
     } else if (_activeTab ==
         'Discussion') {
@@ -1565,6 +1732,7 @@ class _DriverDetailPageState
                             child: Image.asset(
                               widget.driver.fotoMobil,
                               fit: BoxFit.contain,
+                              cacheWidth: 720,
                               errorBuilder: (
                                 context,
                                 error,
@@ -1682,6 +1850,7 @@ class _DriverDetailPageState
                                 child: Image.asset(
                                   'assets/images/flags/${widget.driver.negara}.webp',
                                   fit: BoxFit.cover,
+                                  cacheWidth: 96,
                                   errorBuilder: (
                                     context,
                                     error,
@@ -1763,6 +1932,7 @@ class _DriverDetailPageState
                               widget.driver.fotoAset,
                               fit: BoxFit.contain,
                               alignment: Alignment.topCenter,
+                              cacheHeight: 900,
                               errorBuilder: (
                                 context,
                                 error,

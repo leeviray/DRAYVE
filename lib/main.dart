@@ -18,6 +18,13 @@ Future<
 >
 main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb) {
+    // Batasi cache bitmap di RAM (45 MB) agar HP Android spek rendah bebas lag/GC freeze.
+    PaintingBinding.instance.imageCache.maximumSize = 80;
+    PaintingBinding.instance.imageCache.maximumSizeBytes =
+        45 <<
+        20;
+  }
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
@@ -64,6 +71,9 @@ class DrayveApp
       child: MaterialApp(
         title: 'DRAYVE - F1 Drivers Hub',
         debugShowCheckedModeBanner: false,
+        navigatorObservers: [
+          _KeyboardDismissObserver(),
+        ],
         theme: ThemeData(
           scaffoldBackgroundColor: AppColors.backgroundDark,
           useMaterial3: true,
@@ -74,11 +84,56 @@ class DrayveApp
               context,
               child,
             ) => _DesktopUiScaler(
-              child:
-                  child ??
-                  const SizedBox.shrink(),
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                child:
+                    child ??
+                    const SizedBox.shrink(),
+              ),
             ),
       ),
+    );
+  }
+}
+
+class _KeyboardDismissObserver
+    extends
+        NavigatorObserver {
+  void _unfocus() {
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
+
+  @override
+  void didPush(
+    Route<
+      dynamic
+    >
+    route,
+    Route<
+      dynamic
+    >?
+    previousRoute,
+  ) {
+    _unfocus();
+  }
+
+  @override
+  void didPop(
+    Route<
+      dynamic
+    >
+    route,
+    Route<
+      dynamic
+    >?
+    previousRoute,
+  ) {
+    _unfocus();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (
+        _,
+      ) => _unfocus(),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'dart:math'
 import 'dart:ui'
     as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:drayve/data/f1_teams.dart';
@@ -196,7 +197,7 @@ class _TeamsPageState
             hPadding,
             8,
             hPadding,
-            48,
+            (!kIsWeb && isMobile) ? 110.0 : 48.0,
           ),
           sliver: isLoading
               ? SliverGrid(
@@ -540,6 +541,7 @@ class _TeamBanner
                             child: Image.asset(
                               logoAsset,
                               fit: BoxFit.contain,
+                              cacheWidth: kIsWeb ? null : 128,
                               errorBuilder: (_, _, _) => fallbackCode,
                             ),
                           );
@@ -617,6 +619,7 @@ class _CarImage
       asset,
       fit: BoxFit.contain,
       alignment: Alignment.bottomLeft,
+      cacheWidth: kIsWeb ? null : 640,
       errorBuilder: (
         _,
         __,
@@ -1324,6 +1327,7 @@ class _HeroCar
     return Image.asset(
       asset,
       fit: BoxFit.contain,
+      cacheWidth: kIsWeb ? null : 800,
       errorBuilder: (
         _,
         __,

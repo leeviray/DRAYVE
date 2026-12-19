@@ -118,7 +118,10 @@ class _RevealOnceState
             child,
           ) {
             final v = _curve.value;
-            // Struktur widget dibuat tetap sama (walau v = 1) agar state child
+            if (!kIsWeb && v >= 1.0) {
+              return child!;
+            }
+            // Struktur widget dibuat tetap sama di Web (walau v = 1) agar state child
             // (misalnya animasi hover kartu) tidak ter-reset.
             return Opacity(
               opacity: v,

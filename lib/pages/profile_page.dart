@@ -1,12 +1,16 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 import 'package:drayve/pages/landing_page.dart';
+import 'package:drayve/providers/auth_provider.dart';
 import 'package:drayve/widgets/animated_background.dart';
+import 'package:drayve/widgets/user_avatar.dart';
 
 class ProfilePage
     extends
@@ -27,7 +31,7 @@ class _ProfilePageState
         > {
   String currentName = "F1 Enthusiast";
   String currentEmail = "user@drayve.com";
-  String? _photoBase64;
+  Uint8List? _localPhotoBytes;
   bool _isUploading = false;
 
   final _formKey =
@@ -89,7 +93,12 @@ class _ProfilePageState
         }
         if (data?['photoBase64'] !=
             null) {
-          _photoBase64 = data!['photoBase64'];
+          final b64 = data!['photoBase64'] as String;
+          if (b64.isNotEmpty) {
+            try {
+              _localPhotoBytes = base64Decode(b64);
+            } catch (_) {}
+          }
         }
       });
     } catch (
@@ -147,6 +156,7 @@ class _ProfilePageState
           )
           .set(
             {
+              'uid': user.uid,
               'photoBase64': base64String,
             },
             SetOptions(
@@ -155,7 +165,7 @@ class _ProfilePageState
           );
 
       setState(() {
-        _photoBase64 = base64String;
+        _localPhotoBytes = bytes;
       });
 
       if (!mounted) return;
@@ -448,30 +458,19 @@ class _ProfilePageState
                                 width: 3,
                               ),
                             ),
-                            child: ClipOval(
-                              child:
-                                  _photoBase64 !=
-                                          null &&
-                                      _photoBase64!.isNotEmpty
-                                  ? Image.memory(
-                                      base64Decode(
-                                        _photoBase64!,
-                                      ),
-                                      fit: BoxFit.cover,
-                                      width: 120,
-                                      height: 120,
-                                    )
-                                  : Container(
-                                      width: 120,
-                                      height: 120,
-                                      color: const Color(0xFF2A2D34),
-                                      alignment: Alignment.center,
-                                      child: const Icon(
-                                        Icons.person,
-                                        size: 64,
-                                        color: Colors.white70,
-                                      ),
-                                    ),
+                            child: Builder(
+                              builder: (context) {
+                                final authProvider = context.watch<AuthProvider>();
+                                final displayBytes =
+                                    _localPhotoBytes ?? authProvider.photoBytes;
+                                final displayUrl = authProvider.photoUrl;
+                                return UserAvatar(
+                                  photoBytes: displayBytes,
+                                  photoUrl: displayUrl,
+                                  size: 120,
+                                  iconSize: 64,
+                                );
+                              },
                             ),
                           ),
                           Container(
@@ -665,6 +664,7 @@ class _ProfilePageState
         ),
         TextFormField(
           controller: controller,
+          onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
           style: GoogleFonts.montserrat(
             color: Colors.white,
             fontSize: 15,

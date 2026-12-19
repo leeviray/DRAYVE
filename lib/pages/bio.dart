@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:drayve/widgets/drayve_network_image.dart';
@@ -165,6 +166,7 @@ Widget _buildBioInfoLeft(DriverBio bio) {
                 getDriverFallbackAsset(bio.name),
                 fit: BoxFit.contain,
                 alignment: Alignment.bottomCenter,
+                cacheHeight: kIsWeb ? null : 640,
                 errorBuilder: (_, _, _) => const Icon(
                   Icons.broken_image,
                   color: Colors.white54,

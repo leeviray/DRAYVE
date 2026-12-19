@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
@@ -51,7 +52,12 @@ class _SchedulePageState extends State<SchedulePage> {
           sliver: SliverToBoxAdapter(child: _buildHeader(isMobile)),
         ),
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(hPadding, 0, hPadding, 40.0),
+          padding: EdgeInsets.fromLTRB(
+            hPadding,
+            0,
+            hPadding,
+            (!kIsWeb && isMobile) ? 110.0 : 40.0,
+          ),
           sliver: SliverGrid(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
